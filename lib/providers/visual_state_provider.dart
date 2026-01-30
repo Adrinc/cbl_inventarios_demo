@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_side_menu/flutter_side_menu.dart';
 
-import 'package:nethive_neo/theme/theme.dart';
+import 'package:inventarios_demo/theme/theme.dart';
 
 class VisualStateProvider extends ChangeNotifier {
   List<bool> isTaped = [

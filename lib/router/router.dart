@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:nethive_neo/pages/pages.dart';
-import 'package:nethive_neo/services/navigation_service.dart';
+import 'package:inventarios_demo/pages/pages.dart';
+import 'package:inventarios_demo/services/navigation_service.dart';
 
 /// The route configuration.
 final GoRouter router = GoRouter(

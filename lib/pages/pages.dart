@@ -1,1 +1,1 @@
-export 'package:nethive_neo/pages/page_not_found.dart';
+export 'package:inventarios_demo/pages/page_not_found.dart';

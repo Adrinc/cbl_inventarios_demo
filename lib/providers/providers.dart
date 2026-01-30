@@ -1,4 +1,4 @@
-// Providers for DemoCorp CRM Demo
+// Providers for CBLuna Inventarios Demo
 // Only UI state providers - no backend connection providers
 
-export 'package:nethive_neo/providers/visual_state_provider.dart';
+export 'package:inventarios_demo/providers/visual_state_provider.dart';

@@ -1,5 +1,5 @@
-name: nethive_neo
-description: "A new Flutter project."
+name: inventarios_demo
+description: "CBLuna Inventarios Demo - Inventory management system showcase"
 publish_to: 'none'
 
 version: 1.0.0+1

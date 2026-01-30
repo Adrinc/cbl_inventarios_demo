@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:nethive_neo/helpers/globals.dart';
-import 'package:nethive_neo/main.dart';
+import 'package:inventarios_demo/helpers/globals.dart';
+import 'package:inventarios_demo/main.dart';
 
 const kThemeModeKey = '__theme_mode__';
 

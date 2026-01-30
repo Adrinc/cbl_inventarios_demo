@@ -1,5 +1,10 @@
-// Models for DemoCorp CRM Demo
-// All complex Supabase models removed - using simple mock data instead
+// Models for CBLuna Inventarios Demo
+// All models use simple mock data - no backend connections
 
-export 'package:nethive_neo/models/service.dart';
-export 'package:nethive_neo/models/state.dart';
+export 'package:inventarios_demo/models/product.dart';
+export 'package:inventarios_demo/models/category.dart';
+export 'package:inventarios_demo/models/warehouse.dart';
+export 'package:inventarios_demo/models/movement.dart';
+export 'package:inventarios_demo/models/alert.dart';
+export 'package:inventarios_demo/models/service.dart';
+export 'package:inventarios_demo/models/state.dart';

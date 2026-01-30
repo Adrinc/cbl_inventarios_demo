@@ -66,6 +66,7 @@ class KpiSection extends StatelessWidget {
             isPositiveTrend: kpi['isPositive'] as bool,
             icon: kpi['icon'] as IconData,
             color: kpi['color'] as Color,
+            animationDelay: index * 100, // Animación escalonada
           );
         },
       );
@@ -73,10 +74,14 @@ class KpiSection extends StatelessWidget {
 
     // Layout desktop: 4 columnas en una fila
     return Row(
-      children: kpis.map((kpi) {
+      children: kpis.asMap().entries.map((entry) {
+        final index = entry.key;
+        final kpi = entry.value;
+        final isLast = index == kpis.length - 1;
+
         return Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: EdgeInsets.only(right: isLast ? 0 : 16),
             child: KpiCard(
               title: kpi['title'] as String,
               value: kpi['value'] as String,
@@ -84,20 +89,11 @@ class KpiSection extends StatelessWidget {
               isPositiveTrend: kpi['isPositive'] as bool,
               icon: kpi['icon'] as IconData,
               color: kpi['color'] as Color,
+              animationDelay: index * 100, // Animación escalonada
             ),
           ),
         );
-      }).toList()
-        ..last = Expanded(
-          child: KpiCard(
-            title: kpis.last['title'] as String,
-            value: kpis.last['value'] as String,
-            trend: kpis.last['trend'] as String,
-            isPositiveTrend: kpis.last['isPositive'] as bool,
-            icon: kpis.last['icon'] as IconData,
-            color: kpis.last['color'] as Color,
-          ),
-        ),
+      }).toList(),
     );
   }
 }

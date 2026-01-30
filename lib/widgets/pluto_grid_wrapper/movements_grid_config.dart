@@ -244,7 +244,7 @@ class MovementsGridConfig {
           fontSize: 13,
           fontWeight: FontWeight.bold,
         ),
-        columnHeight: 48,
+        columnHeight: 50,
         gridBorderColor: isDark ? Colors.white10 : Colors.grey.shade300,
         borderColor: isDark ? Colors.white10 : Colors.grey.shade300,
         activatedBorderColor: const Color(0xFF3B82F6),
@@ -252,14 +252,19 @@ class MovementsGridConfig {
         iconColor: isDark ? Colors.white70 : Colors.grey.shade700,
         disabledIconColor: isDark ? Colors.white30 : Colors.grey.shade400,
         menuBackgroundColor: isDark ? const Color(0xFF374151) : Colors.white,
-        gridBorderRadius: BorderRadius.circular(8),
-        defaultCellPadding: const EdgeInsets.symmetric(horizontal: 8),
+        gridBorderRadius: BorderRadius.circular(16),
+        defaultCellPadding:
+            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         defaultColumnTitlePadding: const EdgeInsets.symmetric(horizontal: 8),
         cellTextStyle: TextStyle(
           color: isDark ? Colors.white : Colors.grey.shade900,
           fontSize: 13,
         ),
-        rowHeight: 52,
+        rowHeight: 56,
+      ),
+      columnSize: PlutoGridColumnSizeConfig(
+        autoSizeMode: PlutoAutoSizeMode.equal, // ✨ AUTO-EXPANSIÓN
+        resizeMode: PlutoResizeMode.normal,
       ),
       columnFilter: PlutoGridColumnFilterConfig(
         filters: const [...FilterHelper.defaultFilters],
@@ -276,6 +281,7 @@ class MovementsGridConfig {
         isAlwaysShown: false,
         scrollbarThickness: 8,
         scrollbarThicknessWhileDragging: 10,
+        scrollbarRadius: const Radius.circular(10),
       ),
     );
   }

@@ -45,6 +45,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 45,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
+        'image': './images/inventario/laptop_pro_450.webp',
       },
       {
         'sku': 'ELEC-002',
@@ -54,6 +55,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 8,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-27',
+        'image': './images/inventario/mouse_logitech_masterx.jpg',
       },
       {
         'sku': 'ALIM-001',
@@ -63,6 +65,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 234,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-29',
+        'image': './images/inventario/arroz.jpg',
       },
       {
         'sku': 'TEXT-001',
@@ -72,6 +75,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 0,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-25',
+        'image': './images/inventario/camisa_basica.jpg',
       },
       {
         'sku': 'FERR-001',
@@ -81,6 +85,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 67,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
+        'image': './images/inventario/martillo_carpintero.webp',
       },
       {
         'sku': 'OFIC-001',
@@ -90,6 +95,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 8,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-29',
+        'image': './images/inventario/papel_bond.jpg',
       },
       {
         'sku': 'LIMP-001',
@@ -99,6 +105,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 145,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-27',
+        'image': './images/inventario/desinfectante_pinol.webp',
       },
       {
         'sku': 'FARM-001',
@@ -108,6 +115,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 3,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-26',
+        'image': './images/inventario/paracetamol.webp',
       },
       {
         'sku': 'JUEG-001',
@@ -117,6 +125,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 23,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
+        'image': './images/inventario/rompecabezas.jpg',
       },
       {
         'sku': 'ELEC-003',
@@ -126,6 +135,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 15,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-29',
+        'image': './images/inventario/teclado_rgb.jpg',
       },
       {
         'sku': 'ELEC-004',
@@ -135,6 +145,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 0,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-24',
+        'image': './images/inventario/monitor_samsung.jpg',
       },
       {
         'sku': 'ALIM-002',
@@ -144,6 +155,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 89,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-28',
+        'image': './images/inventario/aceite_oliva.webp',
       },
       {
         'sku': 'TEXT-002',
@@ -153,6 +165,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 34,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-27',
+        'image': './images/inventario/pantalon_mezclilla_azul.webp',
       },
       {
         'sku': 'FERR-002',
@@ -162,6 +175,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 12,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-29',
+        'image': './images/inventario/taladro_inalambrico.jpg',
       },
       {
         'sku': 'OFIC-002',
@@ -171,6 +185,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 56,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-28',
+        'image': './images/inventario/engrapadora_metalica.webp',
       },
     ];
 
@@ -221,6 +236,7 @@ class _InventoryPageState extends State<InventoryPage> {
   PlutoRow _createRow(Map<String, dynamic> product) {
     return PlutoRow(
       cells: {
+        'image': PlutoCell(value: product['image'] ?? ''),
         'sku': PlutoCell(value: product['sku']),
         'name': PlutoCell(value: product['name']),
         'category': PlutoCell(value: product['category']),
@@ -476,20 +492,24 @@ class _InventoryPageState extends State<InventoryPage> {
               margin: EdgeInsets.all(isMobile ? 16 : 24),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isDark ? Colors.white10 : Colors.grey.shade200,
+                  width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
+                    color: isDark
+                        ? Colors.black26
+                        : Colors.black.withOpacity(0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 4),
+                    spreadRadius: 2,
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 child: PlutoGrid(
                   columns: InventoryGridConfig.getColumns(context),
                   rows: _filteredRows,

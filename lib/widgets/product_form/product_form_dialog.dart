@@ -27,6 +27,53 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   String _selectedCategory = 'Electrónica';
   String _selectedWarehouse = 'Almacén Central';
+  String? _selectedImage; // ✨ NUEVA VARIABLE PARA IMAGEN
+
+  // 📷 Imágenes disponibles
+  final List<Map<String, String>> _availableImages = [
+    {
+      'name': 'Laptop HP ProBook',
+      'path': './images/inventario/laptop_pro_450.webp'
+    },
+    {
+      'name': 'Mouse Logitech',
+      'path': './images/inventario/mouse_logitech_masterx.jpg'
+    },
+    {
+      'name': 'Monitor Samsung',
+      'path': './images/inventario/monitor_samsung.jpg'
+    },
+    {'name': 'Teclado RGB', 'path': './images/inventario/teclado_rgb.jpg'},
+    {'name': 'Arroz', 'path': './images/inventario/arroz.jpg'},
+    {
+      'name': 'Aceite de Oliva',
+      'path': './images/inventario/aceite_oliva.webp'
+    },
+    {
+      'name': 'Camiseta Básica',
+      'path': './images/inventario/camisa_basica.jpg'
+    },
+    {
+      'name': 'Jeans Mezclilla',
+      'path': './images/inventario/pantalon_mezclilla_azul.webp'
+    },
+    {
+      'name': 'Martillo',
+      'path': './images/inventario/martillo_carpintero.webp'
+    },
+    {'name': 'Taladro', 'path': './images/inventario/taladro_inalambrico.jpg'},
+    {'name': 'Papel Bond', 'path': './images/inventario/papel_bond.jpg'},
+    {
+      'name': 'Engrapadora',
+      'path': './images/inventario/engrapadora_metalica.webp'
+    },
+    {
+      'name': 'Desinfectante',
+      'path': './images/inventario/desinfectante_pinol.webp'
+    },
+    {'name': 'Paracetamol', 'path': './images/inventario/paracetamol.webp'},
+    {'name': 'Rompecabezas', 'path': './images/inventario/rompecabezas.jpg'},
+  ];
 
   final List<String> _categories = [
     'Electrónica',
@@ -74,6 +121,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     if (isEditing) {
       _selectedCategory = widget.product!['category'] ?? 'Electrónica';
       _selectedWarehouse = widget.product!['warehouse'] ?? 'Almacén Central';
+      _selectedImage = widget.product!['image']; // ✨ CARGAR IMAGEN EXISTENTE
     }
   }
 
@@ -301,6 +349,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                           return null;
                         },
                       ),
+                      const SizedBox(height: 16),
+
+                      // 📷 SELECTOR DE IMAGEN (NUEVO)
+                      _buildImageSelector(isDark),
                       const SizedBox(height: 16),
 
                       // Descripción
@@ -534,11 +586,271 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         'minStock': int.parse(_minStockController.text),
         'warehouse': _selectedWarehouse,
         'description': _descriptionController.text,
+        'image': _selectedImage ?? '', // ✨ INCLUIR IMAGEN
         'lastUpdate': DateTime.now().toString(),
       };
 
       widget.onSave(productData);
       Navigator.pop(context);
     }
+  }
+
+  // 📷 NUEVO MÉTODO PARA SELECTOR DE IMAGEN
+  Widget _buildImageSelector(bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Imagen del Producto',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: isDark ? Colors.white : Colors.grey.shade900,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            // Vista previa de la imagen
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: const Color(0xFF3B82F6).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF3B82F6).withOpacity(0.3),
+                  width: 2,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: _selectedImage != null && _selectedImage!.isNotEmpty
+                    ? Image.asset(
+                        _selectedImage!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.image_not_supported_rounded,
+                            size: 40,
+                            color:
+                                isDark ? Colors.white38 : Colors.grey.shade400,
+                          );
+                        },
+                      )
+                    : Icon(
+                        Icons.add_photo_alternate_rounded,
+                        size: 40,
+                        color: isDark ? Colors.white38 : Colors.grey.shade400,
+                      ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => _showImagePicker(isDark),
+                    icon: const Icon(Icons.photo_library_rounded, size: 18),
+                    label: Text(
+                      _selectedImage == null
+                          ? 'Seleccionar Imagen'
+                          : 'Cambiar Imagen',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF3B82F6),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  if (_selectedImage != null) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() => _selectedImage = null);
+                      },
+                      icon: const Icon(Icons.close_rounded, size: 16),
+                      label: const Text('Quitar Imagen',
+                          style: TextStyle(fontSize: 12)),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFFEF4444),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // 📷 DIÁLOGO PARA SELECCIONAR IMAGEN
+  void _showImagePicker(bool isDark) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Container(
+          width: 500,
+          constraints: const BoxConstraints(maxHeight: 600),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3B82F6).withOpacity(0.1),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.photo_library_rounded,
+                      color: Color(0xFF3B82F6),
+                      size: 24,
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Seleccionar Imagen',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              ),
+              // Grid de imágenes
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(20),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1,
+                  ),
+                  itemCount: _availableImages.length,
+                  itemBuilder: (context, index) {
+                    final image = _availableImages[index];
+                    final isSelected = _selectedImage == image['path'];
+
+                    return InkWell(
+                      onTap: () {
+                        setState(() => _selectedImage = image['path']);
+                        Navigator.pop(context);
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFF3B82F6)
+                                : (isDark
+                                    ? Colors.white10
+                                    : Colors.grey.shade300),
+                            width: isSelected ? 3 : 1.5,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                image['path']!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: const Color(0xFF3B82F6)
+                                        .withOpacity(0.1),
+                                    child: const Icon(
+                                      Icons.broken_image_rounded,
+                                      color: Color(0xFF3B82F6),
+                                    ),
+                                  );
+                                },
+                              ),
+                              if (isSelected)
+                                Container(
+                                  color:
+                                      const Color(0xFF3B82F6).withOpacity(0.3),
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.check_circle_rounded,
+                                      color: Colors.white,
+                                      size: 40,
+                                    ),
+                                  ),
+                                ),
+                              // Tooltip con nombre
+                              Positioned(
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black.withOpacity(0.7),
+                                      ],
+                                    ),
+                                  ),
+                                  child: Text(
+                                    image['name']!,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

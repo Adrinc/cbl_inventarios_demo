@@ -6,6 +6,60 @@ class InventoryGridConfig {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return [
+      // 📷 NUEVA COLUMNA DE IMAGEN
+      PlutoColumn(
+        title: 'Imagen',
+        field: 'image',
+        type: PlutoColumnType.text(),
+        width: 80,
+        enableEditingMode: false,
+        frozen: PlutoColumnFrozen.start,
+        renderer: (rendererContext) {
+          final imagePath = rendererContext.cell.value.toString();
+          return Container(
+            padding: const EdgeInsets.all(4),
+            alignment: Alignment.center,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: imagePath.isNotEmpty
+                  ? Image.asset(
+                      imagePath,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.image_not_supported_rounded,
+                            color: Color(0xFF3B82F6),
+                            size: 24,
+                          ),
+                        );
+                      },
+                    )
+                  : Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF3B82F6).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.inventory_2_rounded,
+                        color: Color(0xFF3B82F6),
+                        size: 24,
+                      ),
+                    ),
+            ),
+          );
+        },
+      ),
       PlutoColumn(
         title: 'SKU',
         field: 'sku',
@@ -19,9 +73,9 @@ class InventoryGridConfig {
             alignment: Alignment.centerLeft,
             child: Text(
               rendererContext.cell.value.toString(),
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF3B82F6),
+                color: Color(0xFF3B82F6),
                 fontSize: 13,
               ),
             ),
@@ -198,8 +252,8 @@ class InventoryGridConfig {
           fontSize: 13,
           fontWeight: FontWeight.bold,
         ),
-        columnHeight: 48,
-        columnFilterHeight: 40,
+        columnHeight: 50,
+        columnFilterHeight: 42,
         gridBorderColor: isDark ? Colors.white10 : Colors.grey.shade300,
         borderColor: isDark ? Colors.white10 : Colors.grey.shade300,
         activatedBorderColor: const Color(0xFF3B82F6),
@@ -207,15 +261,20 @@ class InventoryGridConfig {
         iconColor: isDark ? Colors.white70 : Colors.grey.shade700,
         disabledIconColor: isDark ? Colors.white30 : Colors.grey.shade400,
         menuBackgroundColor: isDark ? const Color(0xFF374151) : Colors.white,
-        gridBorderRadius: BorderRadius.circular(8),
+        gridBorderRadius: BorderRadius.circular(16),
         // Rows
-        defaultCellPadding: const EdgeInsets.symmetric(horizontal: 8),
+        defaultCellPadding:
+            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         defaultColumnTitlePadding: const EdgeInsets.symmetric(horizontal: 8),
         cellTextStyle: TextStyle(
           color: isDark ? Colors.white : Colors.grey.shade900,
           fontSize: 13,
         ),
-        rowHeight: 52,
+        rowHeight: 60,
+      ),
+      columnSize: PlutoGridColumnSizeConfig(
+        autoSizeMode: PlutoAutoSizeMode.equal, // ✨ AUTO-EXPANSIÓN ACTIVADA
+        resizeMode: PlutoResizeMode.normal,
       ),
       columnFilter: PlutoGridColumnFilterConfig(
         filters: const [
@@ -234,6 +293,7 @@ class InventoryGridConfig {
         isAlwaysShown: false,
         scrollbarThickness: 8,
         scrollbarThicknessWhileDragging: 10,
+        scrollbarRadius: const Radius.circular(10),
       ),
     );
   }

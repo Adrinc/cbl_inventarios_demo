@@ -4,27 +4,67 @@ import 'package:go_router/go_router.dart';
 import 'package:inventarios_demo/pages/pages.dart';
 import 'package:inventarios_demo/services/navigation_service.dart';
 
-/// The route configuration.
+/// The route configuration for CBLuna Inventarios Demo
 final GoRouter router = GoRouter(
   debugLogDiagnostics: true,
   navigatorKey: NavigationService.navigatorKey,
   initialLocation: '/',
-  errorBuilder: (context, state) => const PageNotFoundPage(),
+  errorBuilder: (context, state) => const MainLayout(
+    child: PageNotFoundPage(),
+  ),
   routes: <RouteBase>[
+    // Dashboard (Home)
     GoRoute(
       path: '/',
-      name: 'root',
+      name: 'dashboard',
       builder: (BuildContext context, GoRouterState state) {
-        // Temporary placeholder - will be replaced with Dashboard Container
-        return Container(
-            color: const Color(0xFF2563EB),
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height,
-            child: const Center(
-                child: Text(
-              'CBLuna Dashboard Demos - Coming Soon',
-              style: TextStyle(color: Colors.white, fontSize: 24),
-            )));
+        return const MainLayout(
+          child: DashboardPage(),
+        );
+      },
+    ),
+
+    // Inventory
+    GoRoute(
+      path: '/inventory',
+      name: 'inventory',
+      builder: (BuildContext context, GoRouterState state) {
+        return const MainLayout(
+          child: InventoryPage(),
+        );
+      },
+    ),
+
+    // Movements
+    GoRoute(
+      path: '/movements',
+      name: 'movements',
+      builder: (BuildContext context, GoRouterState state) {
+        return const MainLayout(
+          child: MovementsPage(),
+        );
+      },
+    ),
+
+    // Reports
+    GoRoute(
+      path: '/reports',
+      name: 'reports',
+      builder: (BuildContext context, GoRouterState state) {
+        return const MainLayout(
+          child: ReportsPage(),
+        );
+      },
+    ),
+
+    // Alerts
+    GoRoute(
+      path: '/alerts',
+      name: 'alerts',
+      builder: (BuildContext context, GoRouterState state) {
+        return const MainLayout(
+          child: AlertsPage(),
+        );
       },
     ),
   ],

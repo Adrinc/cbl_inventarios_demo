@@ -1,0 +1,254 @@
+import 'package:flutter/material.dart';
+import 'package:pluto_grid/pluto_grid.dart';
+
+class InventoryGridConfig {
+  static List<PlutoColumn> getColumns(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return [
+      PlutoColumn(
+        title: 'SKU',
+        field: 'sku',
+        type: PlutoColumnType.text(),
+        width: 120,
+        enableEditingMode: false,
+        frozen: PlutoColumnFrozen.start,
+        renderer: (rendererContext) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              rendererContext.cell.value.toString(),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF3B82F6),
+                fontSize: 13,
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Producto',
+        field: 'name',
+        type: PlutoColumnType.text(),
+        width: 250,
+        enableEditingMode: false,
+        renderer: (rendererContext) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              rendererContext.cell.value.toString(),
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Categoría',
+        field: 'category',
+        type: PlutoColumnType.text(),
+        width: 140,
+        enableEditingMode: false,
+        renderer: (rendererContext) {
+          final category = rendererContext.cell.value.toString();
+          final color = _getCategoryColor(category);
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: color.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                category,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Precio',
+        field: 'price',
+        type: PlutoColumnType.currency(
+          symbol: '\$',
+          decimalDigits: 2,
+        ),
+        width: 110,
+        enableEditingMode: false,
+        textAlign: PlutoColumnTextAlign.right,
+        titleTextAlign: PlutoColumnTextAlign.right,
+      ),
+      PlutoColumn(
+        title: 'Stock',
+        field: 'stock',
+        type: PlutoColumnType.number(),
+        width: 90,
+        enableEditingMode: false,
+        textAlign: PlutoColumnTextAlign.center,
+        titleTextAlign: PlutoColumnTextAlign.center,
+        renderer: (rendererContext) {
+          final stock = rendererContext.cell.value as int;
+          return Container(
+            alignment: Alignment.center,
+            child: Text(
+              stock.toString(),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: isDark ? Colors.white : Colors.grey.shade900,
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Nivel',
+        field: 'level',
+        type: PlutoColumnType.text(),
+        width: 120,
+        enableEditingMode: false,
+        renderer: (rendererContext) {
+          // This will be replaced by StockBadge widget
+          return Container(
+            alignment: Alignment.center,
+            child: rendererContext.cell.value,
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Almacén',
+        field: 'warehouse',
+        type: PlutoColumnType.text(),
+        width: 180,
+        enableEditingMode: false,
+      ),
+      PlutoColumn(
+        title: 'Última Act.',
+        field: 'lastUpdate',
+        type: PlutoColumnType.date(),
+        width: 120,
+        enableEditingMode: false,
+        renderer: (rendererContext) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: Alignment.center,
+            child: Text(
+              rendererContext.cell.value.toString(),
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.white70 : Colors.grey.shade600,
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Acciones',
+        field: 'actions',
+        type: PlutoColumnType.text(),
+        width: 120,
+        enableEditingMode: false,
+        frozen: PlutoColumnFrozen.end,
+        renderer: (rendererContext) {
+          // Actions will be implemented in the page
+          return Container(
+            alignment: Alignment.center,
+            child: rendererContext.cell.value,
+          );
+        },
+      ),
+    ];
+  }
+
+  static PlutoGridConfiguration getConfiguration(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return PlutoGridConfiguration(
+      style: PlutoGridStyleConfig(
+        gridBackgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
+        rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
+        oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
+        activatedColor: const Color(0xFF3B82F6).withOpacity(0.1),
+        checkedColor: const Color(0xFF10B981).withOpacity(0.1),
+        cellColorInEditState: const Color(0xFF3B82F6).withOpacity(0.1),
+        cellColorInReadOnlyState:
+            isDark ? const Color(0xFF374151) : const Color(0xFFF3F4F6),
+        // Header
+        columnTextStyle: TextStyle(
+          color: isDark ? Colors.white : Colors.grey.shade900,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+        columnHeight: 48,
+        columnFilterHeight: 40,
+        gridBorderColor: isDark ? Colors.white10 : Colors.grey.shade300,
+        borderColor: isDark ? Colors.white10 : Colors.grey.shade300,
+        activatedBorderColor: const Color(0xFF3B82F6),
+        inactivatedBorderColor: isDark ? Colors.white10 : Colors.grey.shade300,
+        iconColor: isDark ? Colors.white70 : Colors.grey.shade700,
+        disabledIconColor: isDark ? Colors.white30 : Colors.grey.shade400,
+        menuBackgroundColor: isDark ? const Color(0xFF374151) : Colors.white,
+        gridBorderRadius: BorderRadius.circular(8),
+        // Rows
+        defaultCellPadding: const EdgeInsets.symmetric(horizontal: 8),
+        defaultColumnTitlePadding: const EdgeInsets.symmetric(horizontal: 8),
+        cellTextStyle: TextStyle(
+          color: isDark ? Colors.white : Colors.grey.shade900,
+          fontSize: 13,
+        ),
+        rowHeight: 52,
+      ),
+      columnFilter: PlutoGridColumnFilterConfig(
+        filters: const [
+          ...FilterHelper.defaultFilters,
+        ],
+        resolveDefaultColumnFilter: (column, resolver) {
+          if (column.field == 'category') {
+            return resolver<PlutoFilterTypeContains>() as PlutoFilterType;
+          } else if (column.field == 'stock') {
+            return resolver<PlutoFilterTypeGreaterThan>() as PlutoFilterType;
+          }
+          return resolver<PlutoFilterTypeContains>() as PlutoFilterType;
+        },
+      ),
+      scrollbar: PlutoGridScrollbarConfig(
+        isAlwaysShown: false,
+        scrollbarThickness: 8,
+        scrollbarThicknessWhileDragging: 10,
+      ),
+    );
+  }
+
+  static Color _getCategoryColor(String category) {
+    final colors = {
+      'Electrónica': const Color(0xFF3B82F6),
+      'Alimentos': const Color(0xFF10B981),
+      'Textiles': const Color(0xFFF59E0B),
+      'Ferretería': const Color(0xFF8B5CF6),
+      'Oficina': const Color(0xFFEF4444),
+      'Limpieza': const Color(0xFF06B6D4),
+      'Farmacia': const Color(0xFFEC4899),
+      'Juguetes': const Color(0xFF14B8A6),
+    };
+    return colors[category] ?? const Color(0xFF6B7280);
+  }
+}

@@ -6,6 +6,7 @@ import 'package:inventarios_demo/helpers/globals.dart';
 import 'package:inventarios_demo/widgets/pluto_grid_wrapper/movements_grid_config.dart';
 import 'package:inventarios_demo/widgets/movement_type_badge.dart';
 import 'package:inventarios_demo/widgets/movement_form/movement_form_dialog.dart';
+import 'package:inventarios_demo/widgets/movement_card.dart';
 
 class MovementsPage extends StatefulWidget {
   const MovementsPage({super.key});
@@ -24,6 +25,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Entrada',
       'product': 'LAP-101 - Laptop Dell XPS 15',
       'productSku': 'LAP-101',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 50,
       'origin': 'Proveedor Externo',
       'destination': 'Almacén Central',
@@ -35,6 +37,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Salida',
       'product': 'MON-201 - Monitor Samsung 27"',
       'productSku': 'MON-201',
+      'image': 'images/inventario/monitor_samsung.jpg',
       'quantity': 15,
       'origin': 'Almacén Central',
       'destination': 'Cliente',
@@ -46,6 +49,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Transferencia',
       'product': 'TEC-301 - Teclado Logitech K120',
       'productSku': 'TEC-301',
+      'image': 'images/inventario/teclado_rgb.jpg',
       'quantity': 30,
       'origin': 'Almacén Central',
       'destination': 'Almacén Norte',
@@ -57,6 +61,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Devolución',
       'product': 'MOU-401 - Mouse Inalámbrico',
       'productSku': 'MOU-401',
+      'image': 'images/inventario/mouse_logitech_masterx.jpg',
       'quantity': 5,
       'origin': 'Cliente (Devolución)',
       'destination': 'Almacén Central',
@@ -68,6 +73,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Ajuste',
       'product': 'CAB-501 - Cable HDMI 2m',
       'productSku': 'CAB-501',
+      'image': 'images/inventario/teclado_rgb.jpg',
       'quantity': 120,
       'origin': 'Almacén Central',
       'destination': 'Almacén Central',
@@ -79,6 +85,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Merma',
       'product': 'USB-601 - Pendrive 32GB',
       'productSku': 'USB-601',
+      'image': 'images/inventario/mouse_logitech_masterx.jpg',
       'quantity': 8,
       'origin': 'Almacén Sur',
       'destination': 'Desecho',
@@ -90,6 +97,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Entrada',
       'product': 'IMP-701 - Impresora HP LaserJet',
       'productSku': 'IMP-701',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 20,
       'origin': 'Proveedor Externo',
       'destination': 'Almacén Central',
@@ -101,6 +109,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Salida',
       'product': 'LAP-101 - Laptop Dell XPS 15',
       'productSku': 'LAP-101',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 12,
       'origin': 'Almacén Central',
       'destination': 'Cliente',
@@ -112,6 +121,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Transferencia',
       'product': 'MON-201 - Monitor Samsung 27"',
       'productSku': 'MON-201',
+      'image': 'images/inventario/monitor_samsung.jpg',
       'quantity': 25,
       'origin': 'Almacén Norte',
       'destination': 'Almacén Sur',
@@ -123,6 +133,7 @@ class _MovementsPageState extends State<MovementsPage> {
       'type': 'Salida',
       'product': 'TEC-301 - Teclado Logitech K120',
       'productSku': 'TEC-301',
+      'image': 'images/inventario/teclado_rgb.jpg',
       'quantity': 40,
       'origin': 'Almacén Central',
       'destination': 'Cliente',
@@ -225,14 +236,10 @@ class _MovementsPageState extends State<MovementsPage> {
 
     return PlutoRow(
       cells: {
-        'date': PlutoCell(value: DateFormat('dd/MM/yyyy').format(date)),
+        'image': PlutoCell(value: movement['image'] ?? ''),
+        'date': PlutoCell(value: DateFormat('d \'de\' MMMM \'del\' yyyy', 'es').format(date)),
         'time': PlutoCell(value: DateFormat('HH:mm').format(date)),
-        'type': PlutoCell(
-          value: MovementTypeBadge(
-            type: getMovementTypeFromString(type),
-            compact: true,
-          ),
-        ),
+        'type': PlutoCell(value: type),
         'product': PlutoCell(value: movement['product']),
         'quantity': PlutoCell(value: movement['quantity']),
         'origin': PlutoCell(value: movement['origin']),
@@ -682,44 +689,46 @@ class _MovementsPageState extends State<MovementsPage> {
             ),
           ),
 
-          // PlutoGrid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
             child: Padding(
               padding: EdgeInsets.all(isMobile ? 8 : 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? Colors.white10 : Colors.grey.shade200,
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: isDark
-                          ? Colors.black26
-                          : Colors.black.withOpacity(0.08),
-                      blurRadius: 20,
-                      offset: const Offset(0, 4),
-                      spreadRadius: 2,
+              child: isMobile
+                  ? _buildMobileCardList()
+                  : Container(
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark ? Colors.white10 : Colors.grey.shade200,
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isDark
+                                ? Colors.black26
+                                : Colors.black.withOpacity(0.08),
+                            blurRadius: 20,
+                            offset: const Offset(0, 4),
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: PlutoGrid(
+                          columns: MovementsGridConfig.getColumns(context),
+                          rows: _filteredMovements
+                              .map((movement) => _createRow(movement))
+                              .toList(),
+                          onLoaded: (PlutoGridOnLoadedEvent event) {
+                            _stateManager = event.stateManager;
+                          },
+                          configuration:
+                              MovementsGridConfig.getConfiguration(context),
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: PlutoGrid(
-                    columns: MovementsGridConfig.getColumns(context),
-                    rows: _filteredMovements
-                        .map((movement) => _createRow(movement))
-                        .toList(),
-                    onLoaded: (PlutoGridOnLoadedEvent event) {
-                      _stateManager = event.stateManager;
-                    },
-                    configuration:
-                        MovementsGridConfig.getConfiguration(context),
-                  ),
-                ),
-              ),
             ),
           ),
         ],
@@ -807,6 +816,46 @@ class _MovementsPageState extends State<MovementsPage> {
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_filteredMovements.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.swap_horiz_outlined,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No se encontraron movimientos',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: _filteredMovements.length,
+      itemBuilder: (context, index) {
+        final movement = _filteredMovements[index];
+        final row = _createRow(movement);
+        return MovementCard(
+          row: row,
+          onTap: () {
+            // Future: Mostrar detalles del movimiento
+          },
+        );
+      },
     );
   }
 }

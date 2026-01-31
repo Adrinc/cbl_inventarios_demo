@@ -7,12 +7,63 @@ class MovementsGridConfig {
 
     return [
       PlutoColumn(
-        title: 'Fecha',
-        field: 'date',
-        type: PlutoColumnType.date(),
-        width: 110,
+        title: 'Imagen',
+        field: 'image',
+        type: PlutoColumnType.text(),
+        width: 80,
         enableEditingMode: false,
         frozen: PlutoColumnFrozen.start,
+        renderer: (rendererContext) {
+          final imagePath = rendererContext.cell.value.toString();
+          return Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(4),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withOpacity(0.05)
+                      : Colors.grey.shade100,
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.grey.shade300,
+                    width: 1,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: imagePath.isNotEmpty
+                    ? Image.asset(
+                        imagePath,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.inventory_2_rounded,
+                            size: 24,
+                            color:
+                                isDark ? Colors.white24 : Colors.grey.shade400,
+                          );
+                        },
+                      )
+                    : Icon(
+                        Icons.inventory_2_rounded,
+                        size: 24,
+                        color: isDark ? Colors.white24 : Colors.grey.shade400,
+                      ),
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+        title: 'Fecha',
+        field: 'date',
+        type: PlutoColumnType.text(),
+        width: 180,
+        enableEditingMode: false,
         renderer: (rendererContext) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -55,10 +106,10 @@ class MovementsGridConfig {
         width: 130,
         enableEditingMode: false,
         renderer: (rendererContext) {
-          // This will be replaced by type badge widget
+          final type = rendererContext.cell.value.toString();
           return Container(
             alignment: Alignment.center,
-            child: rendererContext.cell.value,
+            child: _MovementTypeBadgeRenderer(type: type),
           );
         },
       ),
@@ -94,19 +145,15 @@ class MovementsGridConfig {
         titleTextAlign: PlutoColumnTextAlign.center,
         renderer: (rendererContext) {
           final quantity = rendererContext.cell.value as int;
-          final typeWidget = rendererContext.row.cells['type']?.value;
+          final type =
+              rendererContext.row.cells['type']?.value.toString() ?? '';
           Color color = const Color(0xFF3B82F6);
 
           // Determine color based on movement type
-          if (typeWidget != null) {
-            final typeText = _extractTypeText(typeWidget);
-            if (typeText.contains('Entrada') ||
-                typeText.contains('Devolución')) {
-              color = const Color(0xFF10B981);
-            } else if (typeText.contains('Salida') ||
-                typeText.contains('Merma')) {
-              color = const Color(0xFFEF4444);
-            }
+          if (type == 'Entrada' || type == 'Devolución') {
+            color = const Color(0xFF10B981);
+          } else if (type == 'Salida' || type == 'Merma') {
+            color = const Color(0xFFEF4444);
           }
 
           return Container(
@@ -285,11 +332,85 @@ class MovementsGridConfig {
       ),
     );
   }
+}
 
-  static String _extractTypeText(dynamic widget) {
-    if (widget is Widget) {
-      return widget.toString();
+// Widget auxiliar para renderizar el MovementTypeBadge en PlutoGrid
+class _MovementTypeBadgeRenderer extends StatelessWidget {
+  final String type;
+
+  const _MovementTypeBadgeRenderer({required this.type});
+
+  Color _getTypeColor() {
+    switch (type.toLowerCase()) {
+      case 'entrada':
+        return const Color(0xFF10B981); // Verde
+      case 'salida':
+        return const Color(0xFFEF4444); // Rojo
+      case 'transferencia':
+        return const Color(0xFF3B82F6); // Azul
+      case 'devolución':
+        return const Color(0xFFF59E0B); // Naranja
+      case 'ajuste':
+        return const Color(0xFF8B5CF6); // Morado
+      case 'merma':
+        return const Color(0xFF6B7280); // Gris
+      default:
+        return const Color(0xFF3B82F6);
     }
-    return widget.toString();
+  }
+
+  IconData _getTypeIcon() {
+    switch (type.toLowerCase()) {
+      case 'entrada':
+        return Icons.arrow_downward_rounded;
+      case 'salida':
+        return Icons.arrow_upward_rounded;
+      case 'transferencia':
+        return Icons.swap_horiz_rounded;
+      case 'devolución':
+        return Icons.undo_rounded;
+      case 'ajuste':
+        return Icons.tune_rounded;
+      case 'merma':
+        return Icons.trending_down_rounded;
+      default:
+        return Icons.sync_alt_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _getTypeColor();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: color,
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            _getTypeIcon(),
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            type,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

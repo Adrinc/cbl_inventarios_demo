@@ -10,10 +10,11 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentRoute = GoRouterState.of(context).uri.path;
+    final isMobile = MediaQuery.of(context).size.width < mobileSize;
 
     return Container(
       height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 24),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1F2937) : Colors.white,
         border: Border(
@@ -32,90 +33,103 @@ class AppHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Breadcrumb
-          Expanded(
-            child: _Breadcrumb(currentRoute: currentRoute),
-          ),
+          // Breadcrumb - Solo ícono en móvil
+          if (!isMobile)
+            Expanded(
+              child: _Breadcrumb(currentRoute: currentRoute),
+            )
+          else
+            _CompactBreadcrumb(currentRoute: currentRoute),
 
-          // Date and Time
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withOpacity(0.05)
-                  : Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(8),
+          if (isMobile) const Spacer(),
+
+          // Date and Time - Solo en desktop
+          if (!isMobile) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withOpacity(0.05)
+                    : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 16,
+                    color: isDark ? Colors.white70 : Colors.grey.shade600,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    DateFormat('dd/MM/yyyy HH:mm', 'es_ES')
+                        .format(DateTime.now()),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.white70 : Colors.grey.shade700,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(
+            const SizedBox(width: 16),
+          ],
+
+          // Notifications
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 4 : 8),
+            child: Stack(
               children: [
-                Icon(
-                  Icons.calendar_today_rounded,
-                  size: 16,
-                  color: isDark ? Colors.white70 : Colors.grey.shade600,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  DateFormat('dd/MM/yyyy HH:mm', 'es_ES')
-                      .format(DateTime.now()),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                IconButton(
+                  icon: Icon(
+                    Icons.notifications_rounded,
+                    size: isMobile ? 22 : 24,
                     color: isDark ? Colors.white70 : Colors.grey.shade700,
+                  ),
+                  onPressed: () {
+                    // Navigate to alerts
+                    context.go('/alerts');
+                  },
+                  tooltip: 'Notificaciones',
+                ),
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEF4444),
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '23',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(width: 16),
+          SizedBox(width: isMobile ? 4 : 8),
 
-          // Notifications
-          Stack(
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.notifications_rounded,
-                  color: isDark ? Colors.white70 : Colors.grey.shade700,
-                ),
-                onPressed: () {
-                  // Navigate to alerts
-                  context.go('/alerts');
-                },
-                tooltip: 'Notificaciones',
-              ),
-              Positioned(
-                right: 8,
-                top: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 18,
-                    minHeight: 18,
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '23',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(width: 8),
-
-          // User Info
+          // User Info - Compacto en móvil
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 8 : 12,
+              vertical: 6,
+            ),
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withOpacity(0.05)
@@ -125,44 +139,83 @@ class AppHeader extends StatelessWidget {
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 16,
+                  radius: isMobile ? 14 : 16,
                   backgroundColor: const Color(0xFF1E3A8A),
                   child: Text(
                     'AD',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 12,
+                      fontSize: isMobile ? 11 : 12,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Admin Demo',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.grey.shade800,
+                if (!isMobile) ...[
+                  const SizedBox(width: 8),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Admin Demo',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : Colors.grey.shade800,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Administrador',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: isDark ? Colors.white60 : Colors.grey.shade600,
+                      Text(
+                        'Administrador',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isDark ? Colors.white60 : Colors.grey.shade600,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CompactBreadcrumb extends StatelessWidget {
+  final String currentRoute;
+
+  const _CompactBreadcrumb({required this.currentRoute});
+
+  IconData _getPageIcon(String route) {
+    switch (route) {
+      case '/':
+        return Icons.dashboard_rounded;
+      case '/inventory':
+        return Icons.inventory_rounded;
+      case '/movements':
+        return Icons.swap_horiz_rounded;
+      case '/reports':
+        return Icons.assessment_rounded;
+      case '/alerts':
+        return Icons.warning_rounded;
+      default:
+        return Icons.pages_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          _getPageIcon(currentRoute),
+          size: 22,
+          color: const Color(0xFF1E3A8A),
+        ),
+      ],
     );
   }
 }

@@ -181,10 +181,12 @@ class InventoryGridConfig {
         width: 120,
         enableEditingMode: false,
         renderer: (rendererContext) {
-          // This will be replaced by StockBadge widget
+          // Obtener el valor del stock para calcular el badge
+          final stock = rendererContext.row.cells['stock']?.value as int? ?? 0;
+
           return Container(
             alignment: Alignment.center,
-            child: rendererContext.cell.value,
+            child: _StockBadgeRenderer(stock: stock),
           );
         },
       ),
@@ -310,5 +312,62 @@ class InventoryGridConfig {
       'Juguetes': const Color(0xFF14B8A6),
     };
     return colors[category] ?? const Color(0xFF6B7280);
+  }
+}
+
+// Widget auxiliar para renderizar el StockBadge en PlutoGrid
+class _StockBadgeRenderer extends StatelessWidget {
+  final int stock;
+
+  const _StockBadgeRenderer({required this.stock});
+
+  Color _getStockColor() {
+    if (stock == 0) {
+      return const Color(0xFFEF4444); // Rojo
+    } else if (stock < 10) {
+      return const Color(0xFFEF4444); // Rojo
+    } else if (stock < 30) {
+      return const Color(0xFFF59E0B); // Naranja
+    } else {
+      return const Color(0xFF10B981); // Verde
+    }
+  }
+
+  String _getStockLabel() {
+    if (stock == 0) {
+      return 'Sin Stock';
+    } else if (stock < 10) {
+      return 'Crítico';
+    } else if (stock < 30) {
+      return 'Bajo';
+    } else {
+      return 'Óptimo';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _getStockColor();
+    final label = _getStockLabel();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: color,
+          width: 1.5,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
   }
 }

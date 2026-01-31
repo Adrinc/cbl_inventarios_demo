@@ -3,8 +3,8 @@ import 'package:pluto_grid/pluto_grid.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
 import 'package:inventarios_demo/helpers/globals.dart';
 import 'package:inventarios_demo/widgets/pluto_grid_wrapper/inventory_grid_config.dart';
-import 'package:inventarios_demo/widgets/stock_badge.dart';
 import 'package:inventarios_demo/widgets/product_form/product_form_dialog.dart';
+import 'package:inventarios_demo/widgets/product_card.dart';
 import 'package:intl/intl.dart';
 
 class InventoryPage extends StatefulWidget {
@@ -45,7 +45,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 45,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
-        'image': './images/inventario/laptop_pro_450.webp',
+        'image': 'images/inventario/laptop_pro_450.webp',
       },
       {
         'sku': 'ELEC-002',
@@ -55,7 +55,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 8,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-27',
-        'image': './images/inventario/mouse_logitech_masterx.jpg',
+        'image': 'images/inventario/mouse_logitech_masterx.jpg',
       },
       {
         'sku': 'ALIM-001',
@@ -65,7 +65,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 234,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-29',
-        'image': './images/inventario/arroz.jpg',
+        'image': 'images/inventario/arroz.jpg',
       },
       {
         'sku': 'TEXT-001',
@@ -75,7 +75,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 0,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-25',
-        'image': './images/inventario/camisa_basica.jpg',
+        'image': 'images/inventario/camisa_basica.jpg',
       },
       {
         'sku': 'FERR-001',
@@ -85,7 +85,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 67,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
-        'image': './images/inventario/martillo_carpintero.webp',
+        'image': 'images/inventario/martillo_carpintero.webp',
       },
       {
         'sku': 'OFIC-001',
@@ -95,7 +95,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 8,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-29',
-        'image': './images/inventario/papel_bond.jpg',
+        'image': 'images/inventario/papel_bond.jpg',
       },
       {
         'sku': 'LIMP-001',
@@ -105,7 +105,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 145,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-27',
-        'image': './images/inventario/desinfectante_pinol.webp',
+        'image': 'images/inventario/desinfectante_pinol.webp',
       },
       {
         'sku': 'FARM-001',
@@ -115,7 +115,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 3,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-26',
-        'image': './images/inventario/paracetamol.webp',
+        'image': 'images/inventario/paracetamol.webp',
       },
       {
         'sku': 'JUEG-001',
@@ -125,7 +125,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 23,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-28',
-        'image': './images/inventario/rompecabezas.jpg',
+        'image': 'images/inventario/rompecabezas.jpg',
       },
       {
         'sku': 'ELEC-003',
@@ -135,7 +135,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 15,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-29',
-        'image': './images/inventario/teclado_rgb.jpg',
+        'image': 'images/inventario/teclado_rgb.jpg',
       },
       {
         'sku': 'ELEC-004',
@@ -145,7 +145,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 0,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-24',
-        'image': './images/inventario/monitor_samsung.jpg',
+        'image': 'images/inventario/monitor_samsung.jpg',
       },
       {
         'sku': 'ALIM-002',
@@ -155,7 +155,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 89,
         'warehouse': 'Almacén Sur',
         'lastUpdate': '2026-01-28',
-        'image': './images/inventario/aceite_oliva.webp',
+        'image': 'images/inventario/aceite_oliva.webp',
       },
       {
         'sku': 'TEXT-002',
@@ -165,7 +165,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 34,
         'warehouse': 'Tienda Principal',
         'lastUpdate': '2026-01-27',
-        'image': './images/inventario/pantalon_mezclilla_azul.webp',
+        'image': 'images/inventario/pantalon_mezclilla_azul.webp',
       },
       {
         'sku': 'FERR-002',
@@ -175,7 +175,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 12,
         'warehouse': 'Almacén Central',
         'lastUpdate': '2026-01-29',
-        'image': './images/inventario/taladro_inalambrico.jpg',
+        'image': 'images/inventario/taladro_inalambrico.jpg',
       },
       {
         'sku': 'OFIC-002',
@@ -185,7 +185,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'stock': 56,
         'warehouse': 'Almacén Norte',
         'lastUpdate': '2026-01-28',
-        'image': './images/inventario/engrapadora_metalica.webp',
+        'image': 'images/inventario/engrapadora_metalica.webp',
       },
     ];
 
@@ -234,6 +234,17 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   PlutoRow _createRow(Map<String, dynamic> product) {
+    // Calcular nivel de stock para el badge
+    final stock = product['stock'] as int;
+    String stockLevel = 'Óptimo';
+    if (stock == 0) {
+      stockLevel = 'Sin Stock';
+    } else if (stock < 10) {
+      stockLevel = 'Crítico';
+    } else if (stock < 30) {
+      stockLevel = 'Bajo';
+    }
+
     return PlutoRow(
       cells: {
         'image': PlutoCell(value: product['image'] ?? ''),
@@ -242,12 +253,7 @@ class _InventoryPageState extends State<InventoryPage> {
         'category': PlutoCell(value: product['category']),
         'price': PlutoCell(value: product['price']),
         'stock': PlutoCell(value: product['stock']),
-        'level': PlutoCell(
-          value: StockBadge(
-            stock: product['stock'],
-            compact: true,
-          ),
-        ),
+        'level': PlutoCell(value: stockLevel),
         'warehouse': PlutoCell(value: product['warehouse']),
         'lastUpdate': PlutoCell(value: _formatDate(product['lastUpdate'])),
         'actions': PlutoCell(
@@ -486,40 +492,49 @@ class _InventoryPageState extends State<InventoryPage> {
             ),
           ),
 
-          // Grid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
             child: Container(
               margin: EdgeInsets.all(isMobile ? 16 : 24),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                color: isMobile
+                    ? Colors.transparent
+                    : (isDark ? const Color(0xFF1F2937) : Colors.white),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.grey.shade200,
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDark
-                        ? Colors.black26
-                        : Colors.black.withOpacity(0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, 4),
-                    spreadRadius: 2,
-                  ),
-                ],
+                border: isMobile
+                    ? null
+                    : Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                boxShadow: isMobile
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: isDark
+                              ? Colors.black26
+                              : Colors.black.withOpacity(0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: PlutoGrid(
-                  columns: InventoryGridConfig.getColumns(context),
-                  rows: _filteredRows,
-                  onLoaded: (PlutoGridOnLoadedEvent event) {
-                    stateManager = event.stateManager;
-                    stateManager!.setShowColumnFilter(true);
-                  },
-                  configuration: InventoryGridConfig.getConfiguration(context),
-                ),
-              ),
+              child: isMobile
+                  ? _buildMobileCardList()
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: PlutoGrid(
+                        columns: InventoryGridConfig.getColumns(context),
+                        rows: _filteredRows,
+                        onLoaded: (PlutoGridOnLoadedEvent event) {
+                          stateManager = event.stateManager;
+                          stateManager!.setShowColumnFilter(true);
+                        },
+                        configuration:
+                            InventoryGridConfig.getConfiguration(context),
+                      ),
+                    ),
             ),
           ),
         ],
@@ -590,6 +605,56 @@ class _InventoryPageState extends State<InventoryPage> {
           }
         },
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_filteredRows.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 64,
+              color: Colors.grey.shade400,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No se encontraron productos',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: _filteredRows.length,
+      itemBuilder: (context, index) {
+        final row = _filteredRows[index];
+        return ProductCard(
+          row: row,
+          onEdit: () {
+            final sku = row.cells['sku']?.value as String?;
+            if (sku != null) {
+              final product = _products.firstWhere((p) => p['sku'] == sku);
+              _showProductDialog(product: product);
+            }
+          },
+          onDelete: () {
+            final sku = row.cells['sku']?.value as String?;
+            if (sku != null) {
+              final product = _products.firstWhere((p) => p['sku'] == sku);
+              _confirmDelete(product);
+            }
+          },
+        );
+      },
     );
   }
 
@@ -664,3 +729,4 @@ class _InventoryPageState extends State<InventoryPage> {
     );
   }
 }
+

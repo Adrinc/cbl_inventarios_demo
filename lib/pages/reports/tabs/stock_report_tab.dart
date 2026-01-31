@@ -3,6 +3,7 @@ import 'package:pluto_grid/pluto_grid.dart';
 import 'package:intl/intl.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
 import 'package:inventarios_demo/helpers/globals.dart';
+import 'package:inventarios_demo/widgets/stock_report_card.dart';
 
 class StockReportTab extends StatefulWidget {
   const StockReportTab({super.key});
@@ -157,23 +158,25 @@ class _StockReportTabState extends State<StockReportTab> {
           ),
           const SizedBox(height: 16),
 
-          // Grid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PlutoGrid(
-                  columns: _getColumns(context),
-                  rows: _products.map((p) => _createRow(p)).toList(),
-                  onLoaded: (event) => _stateManager = event.stateManager,
-                  configuration: _getConfiguration(context),
-                ),
-              ),
-            ),
+            child: isMobile
+                ? _buildMobileCardList()
+                : Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: PlutoGrid(
+                        columns: _getColumns(context),
+                        rows: _products.map((p) => _createRow(p)).toList(),
+                        onLoaded: (event) => _stateManager = event.stateManager,
+                        configuration: _getConfiguration(context),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -246,6 +249,30 @@ class _StockReportTabState extends State<StockReportTab> {
         rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_products.isEmpty) {
+      return Center(
+        child: Text(
+          'No hay productos',
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _products.length,
+      itemBuilder: (context, index) {
+        final product = _products[index];
+        final row = _createRow(product);
+        return StockReportCard(
+          row: row,
+          onTap: () {},
+        );
+      },
     );
   }
 }

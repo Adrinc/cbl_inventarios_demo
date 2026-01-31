@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
 import 'package:inventarios_demo/helpers/globals.dart';
 import 'package:inventarios_demo/widgets/movement_type_badge.dart';
+import 'package:inventarios_demo/widgets/movement_card.dart';
 
 class MovementsReportTab extends StatefulWidget {
   const MovementsReportTab({super.key});
@@ -114,16 +115,17 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
   }
 
   PlutoRow _createRow(Map<String, dynamic> movement) {
+    final date = movement['date'] as DateTime;
+
     return PlutoRow(
       cells: {
-        'date': PlutoCell(
-            value: DateFormat('dd/MM/yyyy HH:mm').format(movement['date'])),
-        'type': PlutoCell(
-            value: MovementTypeBadge(
-                type: getMovementTypeFromString(movement['type']),
-                compact: true)),
+        'date': PlutoCell(value: DateFormat('dd/MM/yyyy HH:mm').format(date)),
+        'time': PlutoCell(value: DateFormat('HH:mm').format(date)),
+        'type': PlutoCell(value: movement['type'] as String),
         'product': PlutoCell(value: movement['product']),
         'quantity': PlutoCell(value: movement['quantity']),
+        'origin': PlutoCell(value: ''),
+        'destination': PlutoCell(value: ''),
         'reference': PlutoCell(value: movement['reference']),
         'user': PlutoCell(value: movement['user']),
       },
@@ -220,23 +222,27 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
           ),
           const SizedBox(height: 16),
 
-          // Grid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PlutoGrid(
-                  columns: _getColumns(context),
-                  rows: _filteredMovements.map((m) => _createRow(m)).toList(),
-                  onLoaded: (event) => _stateManager = event.stateManager,
-                  configuration: _getConfiguration(context),
-                ),
-              ),
-            ),
+            child: isMobile
+                ? _buildMobileCardList()
+                : Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: PlutoGrid(
+                        columns: _getColumns(context),
+                        rows: _filteredMovements
+                            .map((m) => _createRow(m))
+                            .toList(),
+                        onLoaded: (event) => _stateManager = event.stateManager,
+                        configuration: _getConfiguration(context),
+                      ),
+                    ),
+                  ),
           ),
 
           // Totals
@@ -325,6 +331,30 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
         rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_filteredMovements.isEmpty) {
+      return Center(
+        child: Text(
+          'No hay movimientos',
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _filteredMovements.length,
+      itemBuilder: (context, index) {
+        final movement = _filteredMovements[index];
+        final row = _createRow(movement);
+        return MovementCard(
+          row: row,
+          onTap: () {},
+        );
+      },
     );
   }
 }

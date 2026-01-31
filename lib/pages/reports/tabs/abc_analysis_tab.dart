@@ -454,6 +454,13 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
         gridBackgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
+        gridBorderRadius: BorderRadius.circular(16),
+        columnHeight: 50,
+        rowHeight: 56,
+      ),
+      columnSize: PlutoGridColumnSizeConfig(
+        autoSizeMode: PlutoAutoSizeMode.equal,
+        resizeMode: PlutoResizeMode.normal,
       ),
     );
   }

@@ -237,7 +237,8 @@ class _MovementsPageState extends State<MovementsPage> {
     return PlutoRow(
       cells: {
         'image': PlutoCell(value: movement['image'] ?? ''),
-        'date': PlutoCell(value: DateFormat('d \'de\' MMMM \'del\' yyyy', 'es').format(date)),
+        'date': PlutoCell(
+            value: DateFormat('d \'de\' MMMM \'del\' yyyy', 'es').format(date)),
         'time': PlutoCell(value: DateFormat('HH:mm').format(date)),
         'type': PlutoCell(value: type),
         'product': PlutoCell(value: movement['product']),

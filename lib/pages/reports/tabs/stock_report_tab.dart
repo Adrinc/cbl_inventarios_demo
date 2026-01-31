@@ -140,9 +140,18 @@ class _StockReportTabState extends State<StockReportTab> {
                 ElevatedButton.icon(
                   onPressed: () {
                     snackbarKey.currentState?.showSnackBar(
-                      SnackBar(
-                        content: Text('Exportando reporte de stock a PDF...'),
-                        backgroundColor: const Color(0xFF10B981),
+                      const SnackBar(
+                        content: Row(
+                          children: [
+                            Icon(Icons.check_circle_rounded,
+                                color: Colors.white),
+                            SizedBox(width: 12),
+                            Text('Reporte PDF generado exitosamente'),
+                          ],
+                        ),
+                        backgroundColor: Color(0xFF10B981),
+                        behavior: SnackBarBehavior.floating,
+                        duration: Duration(seconds: 3),
                       ),
                     );
                   },
@@ -165,10 +174,22 @@ class _StockReportTabState extends State<StockReportTab> {
                 : Container(
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: PlutoGrid(
                         columns: _getColumns(context),
                         rows: _products.map((p) => _createRow(p)).toList(),
@@ -248,6 +269,13 @@ class _StockReportTabState extends State<StockReportTab> {
         gridBackgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
+        gridBorderRadius: BorderRadius.circular(16),
+        columnHeight: 50,
+        rowHeight: 56,
+      ),
+      columnSize: PlutoGridColumnSizeConfig(
+        autoSizeMode: PlutoAutoSizeMode.equal,
+        resizeMode: PlutoResizeMode.normal,
       ),
     );
   }

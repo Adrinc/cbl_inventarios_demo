@@ -23,6 +23,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 29, 10, 30),
       'type': 'Entrada',
       'product': 'LAP-101 - Laptop Dell XPS 15',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 50,
       'reference': 'PO-2026-045',
       'user': 'Carlos Ruiz'
@@ -31,6 +32,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 29, 9, 15),
       'type': 'Salida',
       'product': 'MON-201 - Monitor Samsung 27"',
+      'image': 'images/inventario/monitor_samsung.jpg',
       'quantity': 15,
       'reference': 'ORD-2026-123',
       'user': 'Ana García'
@@ -39,6 +41,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 29, 8, 45),
       'type': 'Transferencia',
       'product': 'TEC-301 - Teclado Logitech K120',
+      'image': 'images/inventario/teclado_rgb.jpg',
       'quantity': 30,
       'reference': 'TRF-2026-008',
       'user': 'Luis Martínez'
@@ -47,6 +50,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 28, 16, 20),
       'type': 'Devolución',
       'product': 'MOU-401 - Mouse Inalámbrico',
+      'image': 'images/inventario/mouse_logitech_masterx.jpg',
       'quantity': 5,
       'reference': 'DEV-2026-012',
       'user': 'María López'
@@ -55,6 +59,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 28, 14, 30),
       'type': 'Ajuste',
       'product': 'CAB-501 - Cable HDMI 2m',
+      'image': 'images/inventario/teclado_rgb.jpg',
       'quantity': 120,
       'reference': 'ADJ-2026-003',
       'user': 'Pedro Gómez'
@@ -63,6 +68,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 28, 11, 0),
       'type': 'Merma',
       'product': 'USB-601 - Pendrive 32GB',
+      'image': 'images/inventario/mouse_logitech_masterx.jpg',
       'quantity': 8,
       'reference': 'MER-2026-001',
       'user': 'Sofia Torres'
@@ -71,6 +77,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 27, 15, 45),
       'type': 'Entrada',
       'product': 'IMP-701 - Impresora HP LaserJet',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 20,
       'reference': 'PO-2026-044',
       'user': 'Carlos Ruiz'
@@ -79,6 +86,7 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
       'date': DateTime(2026, 1, 27, 13, 20),
       'type': 'Salida',
       'product': 'LAP-101 - Laptop Dell XPS 15',
+      'image': 'images/inventario/laptop_pro_450.webp',
       'quantity': 12,
       'reference': 'ORD-2026-119',
       'user': 'Ana García'
@@ -119,7 +127,11 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
 
     return PlutoRow(
       cells: {
-        'date': PlutoCell(value: DateFormat('dd/MM/yyyy HH:mm').format(date)),
+        'image': PlutoCell(
+            value:
+                movement['image'] ?? 'images/inventario/laptop_pro_450.webp'),
+        'date': PlutoCell(
+            value: DateFormat('d \'de\' MMMM \'del\' yyyy', 'es').format(date)),
         'time': PlutoCell(value: DateFormat('HH:mm').format(date)),
         'type': PlutoCell(value: movement['type'] as String),
         'product': PlutoCell(value: movement['product']),
@@ -229,10 +241,22 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
                 : Container(
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: PlutoGrid(
                         columns: _getColumns(context),
                         rows: _filteredMovements
@@ -286,19 +310,124 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
   }
 
   List<PlutoColumn> _getColumns(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return [
       PlutoColumn(
-          title: 'Fecha/Hora',
+        title: 'Imagen',
+        field: 'image',
+        type: PlutoColumnType.text(),
+        width: 80,
+        enableEditingMode: false,
+        renderer: (rendererContext) {
+          final imagePath = rendererContext.cell.value.toString();
+          return Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(4),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.white.withOpacity(0.05)
+                      : Colors.grey.shade100,
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withOpacity(0.1)
+                        : Colors.grey.shade300,
+                    width: 1,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: imagePath.isNotEmpty
+                    ? Image.asset(imagePath, fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                        return Icon(Icons.inventory_2_rounded,
+                            size: 24,
+                            color:
+                                isDark ? Colors.white24 : Colors.grey.shade400);
+                      })
+                    : Icon(Icons.inventory_2_rounded,
+                        size: 24,
+                        color: isDark ? Colors.white24 : Colors.grey.shade400),
+              ),
+            ),
+          );
+        },
+      ),
+      PlutoColumn(
+          title: 'Fecha',
           field: 'date',
           type: PlutoColumnType.text(),
-          width: 150),
+          width: 200),
       PlutoColumn(
-          title: 'Tipo',
-          field: 'type',
-          type: PlutoColumnType.text(),
-          width: 130,
-          renderer: (c) =>
-              Container(alignment: Alignment.center, child: c.cell.value)),
+        title: 'Tipo',
+        field: 'type',
+        type: PlutoColumnType.text(),
+        width: 140,
+        renderer: (rendererContext) {
+          final type = rendererContext.cell.value.toString();
+          Color color;
+          IconData icon;
+
+          switch (type.toLowerCase()) {
+            case 'entrada':
+              color = const Color(0xFF10B981);
+              icon = Icons.arrow_downward_rounded;
+              break;
+            case 'salida':
+              color = const Color(0xFFEF4444);
+              icon = Icons.arrow_upward_rounded;
+              break;
+            case 'transferencia':
+              color = const Color(0xFF3B82F6);
+              icon = Icons.swap_horiz_rounded;
+              break;
+            case 'devolución':
+              color = const Color(0xFFF59E0B);
+              icon = Icons.undo_rounded;
+              break;
+            case 'ajuste':
+              color = const Color(0xFF8B5CF6);
+              icon = Icons.tune_rounded;
+              break;
+            case 'merma':
+              color = const Color(0xFF6B7280);
+              icon = Icons.trending_down_rounded;
+              break;
+            default:
+              color = const Color(0xFF3B82F6);
+              icon = Icons.sync_alt_rounded;
+          }
+
+          return Container(
+            alignment: Alignment.center,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: color, width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 14, color: color),
+                  const SizedBox(width: 6),
+                  Text(type,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      )),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
       PlutoColumn(
           title: 'Producto',
           field: 'product',
@@ -330,6 +459,13 @@ class _MovementsReportTabState extends State<MovementsReportTab> {
         gridBackgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         rowColor: isDark ? const Color(0xFF1F2937) : Colors.white,
         oddRowColor: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
+        gridBorderRadius: BorderRadius.circular(16),
+        columnHeight: 50,
+        rowHeight: 56,
+      ),
+      columnSize: PlutoGridColumnSizeConfig(
+        autoSizeMode: PlutoAutoSizeMode.equal,
+        resizeMode: PlutoResizeMode.normal,
       ),
     );
   }

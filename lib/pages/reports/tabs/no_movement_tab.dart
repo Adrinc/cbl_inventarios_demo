@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
 import 'package:intl/intl.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
+import 'package:inventarios_demo/widgets/no_movement_card.dart';
 
 class NoMovementTab extends StatefulWidget {
   const NoMovementTab({super.key});
@@ -123,7 +124,7 @@ class _NoMovementTabState extends State<NoMovementTab> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(isMobile ? 12 : 16),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1F2937) : Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -132,38 +133,39 @@ class _NoMovementTabState extends State<NoMovementTab> {
               children: [
                 Row(
                   children: [
+                    Container(
+                      padding: EdgeInsets.all(isMobile ? 8 : 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4444).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.remove_circle_outline_rounded,
+                          color: const Color(0xFFEF4444),
+                          size: isMobile ? 20 : 24),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(10),
+                          Text(
+                              '${_filteredProducts.length} Productos sin Movimiento',
+                              style: TextStyle(
+                                  fontSize: isMobile ? 11 : 12,
+                                  fontWeight: FontWeight.w500),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Valor: ${NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(_immobilizedValue)}',
+                              style: TextStyle(
+                                  fontSize: isMobile ? 16 : 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFFEF4444)),
                             ),
-                            child: const Icon(
-                                Icons.remove_circle_outline_rounded,
-                                color: Color(0xFFEF4444),
-                                size: 24),
-                          ),
-                          const SizedBox(width: 12),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                  '${_filteredProducts.length} Productos sin Movimiento',
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500)),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Valor inmovilizado: ${NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(_immobilizedValue)}',
-                                style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFFEF4444)),
-                              ),
-                            ],
                           ),
                         ],
                       ),
@@ -172,15 +174,16 @@ class _NoMovementTabState extends State<NoMovementTab> {
                 ),
                 const SizedBox(height: 16),
                 // Filter chips
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    const Text('Período: ',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(width: 8),
+                    Text('Período: ',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: isMobile ? 12 : 14)),
                     _buildDaysChip(60),
-                    const SizedBox(width: 8),
                     _buildDaysChip(90),
-                    const SizedBox(width: 8),
                     _buildDaysChip(180),
                   ],
                 ),
@@ -189,23 +192,39 @@ class _NoMovementTabState extends State<NoMovementTab> {
           ),
           const SizedBox(height: 16),
 
-          // Grid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PlutoGrid(
-                  columns: _getColumns(context),
-                  rows: _filteredProducts.map((p) => _createRow(p)).toList(),
-                  onLoaded: (event) => _stateManager = event.stateManager,
-                  configuration: _getConfiguration(context),
-                ),
-              ),
-            ),
+            child: isMobile
+                ? _buildMobileCardList()
+                : Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: PlutoGrid(
+                        columns: _getColumns(context),
+                        rows: _filteredProducts
+                            .map((p) => _createRow(p))
+                            .toList(),
+                        onLoaded: (event) => _stateManager = event.stateManager,
+                        configuration: _getConfiguration(context),
+                      ),
+                    ),
+                  ),
           ),
 
           // Legend
@@ -373,6 +392,35 @@ class _NoMovementTabState extends State<NoMovementTab> {
         autoSizeMode: PlutoAutoSizeMode.equal,
         resizeMode: PlutoResizeMode.normal,
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_filteredProducts.isEmpty) {
+      return Center(
+        child: Text(
+          'No hay productos sin movimiento',
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(8),
+      itemCount: _filteredProducts.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final product = _filteredProducts[index];
+        final now = DateTime.now();
+        final daysSince =
+            now.difference(product['lastMovement'] as DateTime).inDays;
+
+        return NoMovementCard(
+          product: product,
+          daysSince: daysSince,
+          getDaysColor: _getDaysColor,
+        );
+      },
     );
   }
 }

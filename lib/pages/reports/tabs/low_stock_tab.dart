@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
 import 'package:inventarios_demo/helpers/globals.dart';
 import 'package:inventarios_demo/widgets/stock_badge.dart';
+import 'package:inventarios_demo/widgets/low_stock_card.dart';
 
 class LowStockTab extends StatefulWidget {
   const LowStockTab({super.key});
@@ -105,142 +106,223 @@ class _LowStockTabState extends State<LowStockTab> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(isMobile ? 12 : 16),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1F2937) : Colors.white,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B).withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.warning_rounded,
-                            color: Color(0xFFF59E0B), size: 24),
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(isMobile ? 8 : 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF59E0B).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      const SizedBox(width: 12),
-                      Column(
+                      child: Icon(Icons.warning_rounded,
+                          color: const Color(0xFFF59E0B),
+                          size: isMobile ? 20 : 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('${_lowStockProducts.length} Productos',
-                              style: const TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w500)),
+                              style: TextStyle(
+                                  fontSize: isMobile ? 11 : 12,
+                                  fontWeight: FontWeight.w500),
+                              overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 4),
-                          Text(
-                            'Valor reorden: ${NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(_totalReorderValue)}',
-                            style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFFF59E0B)),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Valor: ${NumberFormat.currency(symbol: '\$', decimalDigits: 0).format(_totalReorderValue)}',
+                              style: TextStyle(
+                                  fontSize: isMobile ? 16 : 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFFF59E0B)),
+                            ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        backgroundColor:
-                            isDark ? const Color(0xFF1F2937) : Colors.white,
-                        title: Row(
-                          children: [
-                            const Icon(Icons.shopping_cart_rounded,
-                                color: Color(0xFF10B981)),
-                            const SizedBox(width: 12),
-                            const Text('Orden de Compra'),
-                          ],
-                        ),
-                        content: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                'Se generarían órdenes de compra para ${_lowStockProducts.length} productos.'),
-                            const SizedBox(height: 12),
-                            Text(
-                                'Valor total: ${NumberFormat.currency(symbol: '\$', decimalDigits: 2).format(_totalReorderValue)}'),
-                            const SizedBox(height: 8),
-                            const Text('Esta es una función demo.',
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey)),
-                          ],
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Cerrar'),
+                if (isMobile) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            backgroundColor:
+                                isDark ? const Color(0xFF1F2937) : Colors.white,
+                            title: const Row(
+                              children: [
+                                Icon(Icons.shopping_cart_rounded,
+                                    color: Color(0xFF10B981)),
+                                SizedBox(width: 12),
+                                Text('Orden de Compra'),
+                              ],
+                            ),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    'Se generarían órdenes de compra para ${_lowStockProducts.length} productos.'),
+                                const SizedBox(height: 12),
+                                Text(
+                                    'Valor total: ${NumberFormat.currency(symbol: '\$', decimalDigits: 2).format(_totalReorderValue)}'),
+                                const SizedBox(height: 8),
+                                const Text('Esta es una función demo.',
+                                    style: TextStyle(
+                                        fontSize: 12, color: Colors.grey)),
+                              ],
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cerrar'),
+                              ),
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  snackbarKey.currentState?.showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                          'Órdenes de compra generadas (demo)'),
+                                      backgroundColor: Color(0xFF10B981),
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF10B981),
+                                    foregroundColor: Colors.white),
+                                child: const Text('Generar'),
+                              ),
+                            ],
                           ),
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              snackbarKey.currentState?.showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                      'Órdenes de compra generadas (demo)'),
-                                  backgroundColor: Color(0xFF10B981),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF10B981),
-                                foregroundColor: Colors.white),
-                            child: const Text('Generar'),
-                          ),
-                        ],
+                        );
+                      },
+                      icon: const Icon(Icons.shopping_cart_rounded, size: 18),
+                      label: const Text('Generar Órdenes'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.shopping_cart_rounded, size: 18),
-                  label: const Text('Generar Órdenes'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: Colors.white,
+                    ),
                   ),
-                ),
+                ] else ...[
+                  const SizedBox(width: 12),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          backgroundColor:
+                              isDark ? const Color(0xFF1F2937) : Colors.white,
+                          title: const Row(
+                            children: [
+                              Icon(Icons.shopping_cart_rounded,
+                                  color: Color(0xFF10B981)),
+                              SizedBox(width: 12),
+                              Text('Orden de Compra'),
+                            ],
+                          ),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                  'Se generarían órdenes de compra para ${_lowStockProducts.length} productos.'),
+                              const SizedBox(height: 12),
+                              Text(
+                                  'Valor total: ${NumberFormat.currency(symbol: '\$', decimalDigits: 2).format(_totalReorderValue)}'),
+                              const SizedBox(height: 8),
+                              const Text('Esta es una función demo.',
+                                  style: TextStyle(
+                                      fontSize: 12, color: Colors.grey)),
+                            ],
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cerrar'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                snackbarKey.currentState?.showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                        'Órdenes de compra generadas (demo)'),
+                                    backgroundColor: Color(0xFF10B981),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF10B981),
+                                  foregroundColor: Colors.white),
+                              child: const Text('Generar'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.shopping_cart_rounded, size: 18),
+                    label: const Text('Generar Órdenes'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
           const SizedBox(height: 16),
 
-          // Grid
+          // Grid o Cards según tamaño de pantalla
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.grey.shade200,
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                    spreadRadius: 2,
+            child: isMobile
+                ? _buildMobileCardList()
+                : Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: PlutoGrid(
+                        columns: _getColumns(context),
+                        rows: _lowStockProducts
+                            .map((p) => _createRow(p))
+                            .toList(),
+                        onLoaded: (event) => _stateManager = event.stateManager,
+                        configuration: _getConfiguration(context),
+                      ),
+                    ),
                   ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: PlutoGrid(
-                  columns: _getColumns(context),
-                  rows: _lowStockProducts.map((p) => _createRow(p)).toList(),
-                  onLoaded: (event) => _stateManager = event.stateManager,
-                  configuration: _getConfiguration(context),
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -344,6 +426,25 @@ class _LowStockTabState extends State<LowStockTab> {
         autoSizeMode: PlutoAutoSizeMode.equal,
         resizeMode: PlutoResizeMode.normal,
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_lowStockProducts.isEmpty) {
+      return const Center(
+        child: Text('No hay productos con bajo stock',
+            style: TextStyle(fontSize: 16, color: Colors.grey)),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(8),
+      itemCount: _lowStockProducts.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final product = _lowStockProducts[index];
+        return LowStockCard(product: product);
+      },
     );
   }
 }

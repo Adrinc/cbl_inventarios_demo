@@ -3,6 +3,7 @@ import 'package:pluto_grid/pluto_grid.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
+import 'package:inventarios_demo/widgets/abc_analysis_card.dart';
 
 class AbcAnalysisTab extends StatefulWidget {
   const AbcAnalysisTab({super.key});
@@ -199,71 +200,89 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
             Column(
               children: [
                 _buildSummaryCard(
-                    'Clase A', summary['A'], const Color(0xFF10B981)),
-                const SizedBox(height: 12),
+                    'Clase A', summary['A'], const Color(0xFF10B981), isMobile),
+                const SizedBox(height: 8),
                 _buildSummaryCard(
-                    'Clase B', summary['B'], const Color(0xFFF59E0B)),
-                const SizedBox(height: 12),
+                    'Clase B', summary['B'], const Color(0xFFF59E0B), isMobile),
+                const SizedBox(height: 8),
                 _buildSummaryCard(
-                    'Clase C', summary['C'], const Color(0xFFEF4444)),
+                    'Clase C', summary['C'], const Color(0xFFEF4444), isMobile),
               ],
             )
           else
             Row(
               children: [
                 Expanded(
-                    child: _buildSummaryCard(
-                        'Clase A', summary['A'], const Color(0xFF10B981))),
+                    child: _buildSummaryCard('Clase A', summary['A'],
+                        const Color(0xFF10B981), false)),
                 const SizedBox(width: 16),
                 Expanded(
-                    child: _buildSummaryCard(
-                        'Clase B', summary['B'], const Color(0xFFF59E0B))),
+                    child: _buildSummaryCard('Clase B', summary['B'],
+                        const Color(0xFFF59E0B), false)),
                 const SizedBox(width: 16),
                 Expanded(
-                    child: _buildSummaryCard(
-                        'Clase C', summary['C'], const Color(0xFFEF4444))),
+                    child: _buildSummaryCard('Clase C', summary['C'],
+                        const Color(0xFFEF4444), false)),
               ],
             ),
           const SizedBox(height: 16),
 
           // Pareto Chart
-          Container(
-            height: 280,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1F2937) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Gráfico de Pareto - Curva ABC',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                Expanded(child: _buildParetoChart()),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Grid
-          Expanded(
-            child: Container(
+          if (!isMobile)
+            Container(
+              height: 280,
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1F2937) : Colors.white,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: PlutoGrid(
-                  columns: _getColumns(context),
-                  rows: _analyzedProducts.map((p) => _createRow(p)).toList(),
-                  onLoaded: (event) => _stateManager = event.stateManager,
-                  configuration: _getConfiguration(context),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Gráfico de Pareto - Curva ABC',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 16),
+                  Expanded(child: _buildParetoChart()),
+                ],
               ),
             ),
+          if (!isMobile) const SizedBox(height: 16),
+          const SizedBox(height: 16),
+
+          // Grid o Cards según tamaño de pantalla
+          Expanded(
+            child: isMobile
+                ? _buildMobileCardList()
+                : Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: PlutoGrid(
+                        columns: _getColumns(context),
+                        rows: _analyzedProducts
+                            .map((p) => _createRow(p))
+                            .toList(),
+                        onLoaded: (event) => _stateManager = event.stateManager,
+                        configuration: _getConfiguration(context),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -271,13 +290,13 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
   }
 
   Widget _buildSummaryCard(
-      String title, Map<String, dynamic> data, Color color) {
+      String title, Map<String, dynamic> data, Color color, bool isMobile) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isMobile ? 10 : 16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1F2937) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(isMobile ? 10 : 12),
         border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Column(
@@ -285,19 +304,23 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
         children: [
           Text(title,
               style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.bold, color: color)),
-          const SizedBox(height: 8),
+                  fontSize: isMobile ? 13 : 14,
+                  fontWeight: FontWeight.bold,
+                  color: color)),
+          SizedBox(height: isMobile ? 6 : 8),
           Text(
               '${data['count']} productos (${data['percentage'].toStringAsFixed(1)}%)',
-              style: const TextStyle(fontSize: 12)),
-          const SizedBox(height: 4),
+              style: TextStyle(fontSize: isMobile ? 11 : 12)),
+          SizedBox(height: isMobile ? 3 : 4),
           Text(
             NumberFormat.currency(symbol: '\$', decimalDigits: 0)
                 .format(data['value']),
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                fontSize: isMobile ? 18 : 20, fontWeight: FontWeight.bold),
           ),
           Text('${data['valuePercentage'].toStringAsFixed(1)}% del valor total',
-              style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              style:
+                  TextStyle(fontSize: isMobile ? 10 : 11, color: Colors.grey)),
         ],
       ),
     );
@@ -462,6 +485,25 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
         autoSizeMode: PlutoAutoSizeMode.equal,
         resizeMode: PlutoResizeMode.normal,
       ),
+    );
+  }
+
+  Widget _buildMobileCardList() {
+    if (_analyzedProducts.isEmpty) {
+      return const Center(
+        child: Text('No hay productos',
+            style: TextStyle(fontSize: 16, color: Colors.grey)),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(8),
+      itemCount: _analyzedProducts.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final product = _analyzedProducts[index];
+        return AbcAnalysisCard(product: product);
+      },
     );
   }
 }

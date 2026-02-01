@@ -458,10 +458,11 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: _handleSave,
-                      icon: Icon(Icons.save_rounded,
-                          size: isMobile ? 16 : 18),
+                      icon: Icon(Icons.save_rounded, size: isMobile ? 16 : 18),
                       label: Text(
-                        isEditing ? 'Actualizar' : (isMobile ? 'Crear' : 'Crear Producto'),
+                        isEditing
+                            ? 'Actualizar'
+                            : (isMobile ? 'Crear' : 'Crear Producto'),
                         style: TextStyle(fontSize: isMobile ? 13 : 14),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -712,7 +713,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                               : 'Elige una imagen de la galería o sube la tuya',
                           style: TextStyle(
                             fontSize: 13,
-                            color: isDark ? Colors.white60 : Colors.grey.shade600,
+                            color:
+                                isDark ? Colors.white60 : Colors.grey.shade600,
                           ),
                         ),
                       ],
@@ -800,7 +802,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                                     height: double.infinity,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
-                                      return _buildImagePlaceholder(isDark, isMobile);
+                                      return _buildImagePlaceholder(
+                                          isDark, isMobile);
                                     },
                                   ),
                           ),
@@ -1018,8 +1021,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: const Color(0xFF3B82F6),
-                    padding: EdgeInsets.symmetric(
-                        vertical: isMobile ? 8 : 16),
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 8 : 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(isMobile ? 8 : 12),
                       side:
@@ -1033,8 +1035,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: () => _pickImageFromDevice(),
-                  icon: Icon(Icons.upload_file_rounded,
-                      size: isMobile ? 14 : 20),
+                  icon:
+                      Icon(Icons.upload_file_rounded, size: isMobile ? 14 : 20),
                   label: Text(
                     isMobile ? 'Subir' : 'Subir desde Dispositivo',
                     style: TextStyle(fontSize: isMobile ? 12 : 14),
@@ -1042,8 +1044,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF3B82F6),
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                        vertical: isMobile ? 8 : 16),
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 8 : 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(isMobile ? 8 : 12),
                     ),

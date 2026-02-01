@@ -80,6 +80,7 @@ class AppHeader extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: isMobile ? 4 : 8),
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 IconButton(
                   icon: Icon(
@@ -94,25 +95,38 @@ class AppHeader extends StatelessWidget {
                   tooltip: 'Notificaciones',
                 ),
                 Positioned(
-                  right: 8,
-                  top: 8,
+                  right: -8,
+                  top: 0,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFEF4444),
-                      shape: BoxShape.circle,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEF4444),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
+                      minWidth: 20,
+                      minHeight: 20,
                     ),
                     child: const Center(
                       child: Text(
                         '23',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
+                          height: 1,
                         ),
                       ),
                     ),

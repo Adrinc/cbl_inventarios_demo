@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'dart:typed_data';
 
 class InventoryGridConfig {
   static List<PlutoColumn> getColumns(BuildContext context) {
@@ -16,14 +17,17 @@ class InventoryGridConfig {
         frozen: PlutoColumnFrozen.start,
         renderer: (rendererContext) {
           final imagePath = rendererContext.cell.value.toString();
+          final imageBytes =
+              rendererContext.row.cells['imageBytes']?.value as Uint8List?;
+
           return Container(
             padding: const EdgeInsets.all(4),
             alignment: Alignment.center,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: imagePath.isNotEmpty
-                  ? Image.asset(
-                      imagePath,
+              child: imageBytes != null
+                  ? Image.memory(
+                      imageBytes,
                       width: 50,
                       height: 50,
                       fit: BoxFit.cover,
@@ -43,19 +47,41 @@ class InventoryGridConfig {
                         );
                       },
                     )
-                  : Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF3B82F6).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.inventory_2_rounded,
-                        color: Color(0xFF3B82F6),
-                        size: 24,
-                      ),
-                    ),
+                  : imagePath.isNotEmpty
+                      ? Image.asset(
+                          imagePath,
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 50,
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3B82F6).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.image_not_supported_rounded,
+                                color: Color(0xFF3B82F6),
+                                size: 24,
+                              ),
+                            );
+                          },
+                        )
+                      : Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.inventory_2_rounded,
+                            color: Color(0xFF3B82F6),
+                            size: 24,
+                          ),
+                        ),
             ),
           );
         },

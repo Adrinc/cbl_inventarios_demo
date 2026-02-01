@@ -9,6 +9,7 @@ import 'package:inventarios_demo/pages/inventory/widgets/action_buttons_widget.d
 import 'package:inventarios_demo/pages/inventory/widgets/mobile_product_list.dart';
 import 'package:inventarios_demo/pages/inventory/widgets/delete_confirmation_dialog.dart';
 import 'package:inventarios_demo/pages/inventory/widgets/inventory_helpers.dart';
+import 'package:inventarios_demo/pages/inventory/widgets/export_dialog.dart';
 
 class InventoryPage extends StatefulWidget {
   const InventoryPage({super.key});
@@ -498,7 +499,11 @@ class _InventoryPageState extends State<InventoryPage> {
   }
 
   void _exportToExcel() {
-    InventoryHelpers.showSuccessMessage(
-        'Exportando ${_filteredRows.length} productos a Excel...');
+    showDialog(
+      context: context,
+      builder: (context) => ExportDialog(
+        productCount: _filteredRows.length,
+      ),
+    );
   }
 }

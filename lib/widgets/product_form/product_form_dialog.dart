@@ -128,6 +128,16 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _selectedCategory = widget.product!['category'] ?? 'Electrónica';
       _selectedWarehouse = widget.product!['warehouse'] ?? 'Almacén Central';
       _selectedImage = widget.product!['image']; // ✨ CARGAR IMAGEN EXISTENTE
+
+      // ✨ Cargar bytes de imagen si es una imagen subida
+      if (widget.product!['imageBytes'] != null) {
+        _uploadedImageBytes = widget.product!['imageBytes'] as Uint8List;
+        // Extraer nombre del archivo si está disponible
+        final imagePath = widget.product!['image'] as String?;
+        if (imagePath != null && imagePath.startsWith('uploaded:')) {
+          _uploadedImageName = imagePath.substring('uploaded:'.length);
+        }
+      }
     }
   }
 
@@ -147,24 +157,37 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMobile = MediaQuery.of(context).size.width < mobileSize;
     final isEditing = widget.product != null;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Dialog(
-      backgroundColor: isDark ? const Color(0xFF1F2937) : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 40,
+        vertical: isMobile ? 20 : 40,
       ),
       child: Container(
         width: isMobile ? double.infinity : 600,
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.9,
+          maxHeight: screenHeight * (isMobile ? 0.95 : 0.9),
           maxWidth: 600,
+        ),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1F2937) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header
+            // Header fijo
             Container(
-              padding: EdgeInsets.all(isMobile ? 16 : 20),
+              padding: EdgeInsets.all(isMobile ? 12 : 16),
               decoration: BoxDecoration(
                 color: const Color(0xFF3B82F6).withOpacity(0.1),
                 borderRadius: const BorderRadius.vertical(
@@ -176,22 +199,25 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   Icon(
                     isEditing ? Icons.edit_rounded : Icons.add_circle_rounded,
                     color: const Color(0xFF3B82F6),
-                    size: isMobile ? 24 : 28,
+                    size: isMobile ? 20 : 24,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       isEditing ? 'Editar Producto' : 'Nuevo Producto',
                       style: TextStyle(
-                        fontSize: isMobile ? 18 : 20,
+                        fontSize: isMobile ? 16 : 18,
                         fontWeight: FontWeight.bold,
                         color: isDark ? Colors.white : Colors.grey.shade900,
                       ),
                     ),
                   ),
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                     icon: Icon(
                       Icons.close_rounded,
+                      size: isMobile ? 20 : 24,
                       color: isDark ? Colors.white70 : Colors.grey.shade700,
                     ),
                     onPressed: () => Navigator.pop(context),
@@ -200,10 +226,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               ),
             ),
 
-            // Form
-            Expanded(
+            // Form scrollable
+            Flexible(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(isMobile ? 16 : 24),
+                padding: EdgeInsets.all(isMobile ? 12 : 20),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -212,7 +238,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       // === IMAGEN DESTACADA (HERO) - PRIMERO ===
                       _buildImageHeroSection(isDark, isMobile),
 
-                      const SizedBox(height: 32),
+                      SizedBox(height: isMobile ? 16 : 24),
 
                       // === INFORMACIÓN BÁSICA ===
                       _buildFormSection(
@@ -289,7 +315,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                         ],
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: isMobile ? 12 : 24),
 
                       // === INVENTARIO Y PRECIOS ===
                       _buildFormSection(
@@ -378,7 +404,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                         ],
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: isMobile ? 12 : 24),
 
                       // === INFORMACIÓN ADICIONAL ===
                       _buildFormSection(
@@ -406,7 +432,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
             // Footer con botones
             Container(
-              padding: EdgeInsets.all(isMobile ? 16 : 20),
+              padding: EdgeInsets.all(isMobile ? 12 : 16),
               decoration: BoxDecoration(
                 color:
                     isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
@@ -417,30 +443,37 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      'Cancelar',
-                      style: TextStyle(
-                        color: isDark ? Colors.white70 : Colors.grey.shade700,
-                        fontSize: 14,
+                  if (!isMobile)
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Cancelar',
+                        style: TextStyle(
+                          color: isDark ? Colors.white70 : Colors.grey.shade700,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    onPressed: _handleSave,
-                    icon: const Icon(Icons.save_rounded, size: 18),
-                    label: Text(isEditing ? 'Actualizar' : 'Crear Producto'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3B82F6),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isMobile ? 16 : 20,
-                        vertical: 12,
+                  if (!isMobile) const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _handleSave,
+                      icon: Icon(Icons.save_rounded,
+                          size: isMobile ? 16 : 18),
+                      label: Text(
+                        isEditing ? 'Actualizar' : (isMobile ? 'Crear' : 'Crear Producto'),
+                        style: TextStyle(fontSize: isMobile ? 13 : 14),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF3B82F6),
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 12 : 20,
+                          vertical: isMobile ? 14 : 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
@@ -624,88 +657,119 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             const Color(0xFF8B5CF6).withOpacity(0.08),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(isMobile ? 12 : 20),
         border: Border.all(
           color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade200,
-          width: 2,
+          width: isMobile ? 1.5 : 2,
         ),
       ),
       child: Column(
         children: [
           // Header con título e instrucciones
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+          if (!isMobile)
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF3B82F6).withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF3B82F6).withOpacity(0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    child: const Icon(
+                      Icons.add_photo_alternate_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.add_photo_alternate_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Imagen del Producto',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.grey.shade900,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Imagen del Producto',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.grey.shade900,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        hasImage
-                            ? 'Imagen seleccionada • Toca para cambiar'
-                            : 'Elige una imagen de la galería o sube la tuya',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? Colors.white60 : Colors.grey.shade600,
+                        const SizedBox(height: 4),
+                        Text(
+                          hasImage
+                              ? 'Imagen seleccionada • Toca para cambiar'
+                              : 'Elige una imagen de la galería o sube la tuya',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: isDark ? Colors.white60 : Colors.grey.shade600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          // Header compacto para móvil
+          if (isMobile)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.image_rounded,
+                    color: const Color(0xFF3B82F6),
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Imagen del Producto',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : Colors.grey.shade900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // Área de imagen con preview grande
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(
+              isMobile ? 8 : 20,
+              0,
+              isMobile ? 8 : 20,
+              isMobile ? 8 : 20,
+            ),
             child: InkWell(
-              onTap: () => _showImagePicker(isDark),
-              borderRadius: BorderRadius.circular(16),
+              onTap: hasImage
+                  ? () => _showImagePicker(isDark)
+                  : null, // Solo si hay imagen
+              borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
               child: Container(
                 height: isMobile ? 200 : 280,
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1F2937) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(isMobile ? 12 : 16),
                   border: Border.all(
                     color: hasImage
                         ? const Color(0xFF3B82F6).withOpacity(0.4)
                         : isDark
                             ? Colors.white10
                             : Colors.grey.shade300,
-                    width: 2,
+                    width: isMobile ? 1.5 : 2,
                   ),
                   boxShadow: hasImage
                       ? [
@@ -736,7 +800,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                                     height: double.infinity,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
-                                      return _buildImagePlaceholder(isDark);
+                                      return _buildImagePlaceholder(isDark, isMobile);
                                     },
                                   ),
                           ),
@@ -761,54 +825,64 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
                           // Botones de acción (abajo)
                           Positioned(
-                            bottom: 16,
-                            left: 16,
-                            right: 16,
+                            bottom: isMobile ? 8 : 16,
+                            left: isMobile ? 8 : 16,
+                            right: isMobile ? 8 : 16,
                             child: Row(
                               children: [
                                 Expanded(
                                   child: ElevatedButton.icon(
                                     onPressed: () => _showImagePicker(isDark),
-                                    icon: const Icon(
-                                        Icons.photo_library_rounded,
-                                        size: 18),
-                                    label: const Text('Galería'),
+                                    icon: Icon(Icons.photo_library_rounded,
+                                        size: isMobile ? 14 : 18),
+                                    label: Text(
+                                      'Galería',
+                                      style: TextStyle(
+                                          fontSize: isMobile ? 11 : 14),
+                                    ),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.white,
                                       foregroundColor: const Color(0xFF3B82F6),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: isMobile ? 8 : 12),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: isMobile ? 6 : 12),
                                 Expanded(
                                   child: ElevatedButton.icon(
                                     onPressed: () => _pickImageFromDevice(),
-                                    icon: const Icon(Icons.upload_rounded,
-                                        size: 18),
-                                    label: const Text('Subir'),
+                                    icon: Icon(Icons.upload_rounded,
+                                        size: isMobile ? 14 : 18),
+                                    label: Text(
+                                      'Subir',
+                                      style: TextStyle(
+                                          fontSize: isMobile ? 11 : 14),
+                                    ),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFF3B82F6),
                                       foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: isMobile ? 8 : 12),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: isMobile ? 6 : 12),
                                 Container(
                                   decoration: BoxDecoration(
                                     color: Colors.red,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: IconButton(
+                                    padding: EdgeInsets.all(isMobile ? 6 : 8),
+                                    constraints: const BoxConstraints(),
+                                    iconSize: isMobile ? 16 : 20,
                                     onPressed: () {
                                       setState(() {
                                         _selectedImage = null;
@@ -863,7 +937,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                             ),
                         ],
                       )
-                    : _buildImagePlaceholder(isDark),
+                    : _buildImagePlaceholder(isDark, isMobile),
               ),
             ),
           ),
@@ -873,49 +947,111 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   // Placeholder mejorado cuando no hay imagen
-  Widget _buildImagePlaceholder(bool isDark) {
+  Widget _buildImagePlaceholder(bool isDark, bool isMobile) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF3B82F6).withOpacity(0.1),
-                const Color(0xFF8B5CF6).withOpacity(0.1),
-              ],
+        if (!isMobile) ...[
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF3B82F6).withOpacity(0.1),
+                  const Color(0xFF8B5CF6).withOpacity(0.1),
+                ],
+              ),
+              shape: BoxShape.circle,
             ),
-            shape: BoxShape.circle,
+            child: Icon(
+              Icons.add_photo_alternate_rounded,
+              size: 64,
+              color: isDark ? Colors.white30 : Colors.grey.shade400,
+            ),
           ),
-          child: Icon(
+          const SizedBox(height: 20),
+          Text(
+            'Selecciona o sube una imagen',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.grey.shade700,
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+
+        // Versión compacta para móvil
+        if (isMobile) ...[
+          Icon(
             Icons.add_photo_alternate_rounded,
-            size: 64,
+            size: 32,
             color: isDark ? Colors.white30 : Colors.grey.shade400,
           ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Toca para seleccionar una imagen',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white70 : Colors.grey.shade700,
+          const SizedBox(height: 8),
+          Text(
+            'Selecciona una imagen',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: isDark ? Colors.white60 : Colors.grey.shade600,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildOptionChip(
-                'Galería predefinida', Icons.photo_library_rounded, isDark),
-            const SizedBox(width: 12),
-            Text('o',
-                style: TextStyle(
-                    color: isDark ? Colors.white30 : Colors.grey.shade400)),
-            const SizedBox(width: 12),
-            _buildOptionChip('Sube tu imagen', Icons.upload_rounded, isDark),
-          ],
+          const SizedBox(height: 8),
+        ],
+
+        // Botones para seleccionar
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 40),
+          child: Column(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _showImagePicker(isDark),
+                  icon: Icon(Icons.photo_library_rounded,
+                      size: isMobile ? 14 : 20),
+                  label: Text(
+                    isMobile ? 'Galería' : 'Galería Predefinida',
+                    style: TextStyle(fontSize: isMobile ? 12 : 14),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF3B82F6),
+                    padding: EdgeInsets.symmetric(
+                        vertical: isMobile ? 8 : 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(isMobile ? 8 : 12),
+                      side:
+                          const BorderSide(color: Color(0xFF3B82F6), width: 2),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: isMobile ? 6 : 8),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _pickImageFromDevice(),
+                  icon: Icon(Icons.upload_file_rounded,
+                      size: isMobile ? 14 : 20),
+                  label: Text(
+                    isMobile ? 'Subir' : 'Subir desde Dispositivo',
+                    style: TextStyle(fontSize: isMobile ? 12 : 14),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF3B82F6),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(
+                        vertical: isMobile ? 8 : 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(isMobile ? 8 : 12),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

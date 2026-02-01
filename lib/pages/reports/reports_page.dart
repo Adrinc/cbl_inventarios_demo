@@ -110,45 +110,54 @@ class _ReportsPageState extends State<ReportsPage>
                   child: TabBar(
                     controller: _tabController,
                     isScrollable: isMobile,
-                    indicator: BoxDecoration(
-                      color: const Color(0xFF8B5CF6),
-                      borderRadius: BorderRadius.circular(10),
+                    indicator: UnderlineTabIndicator(
+                      borderSide: BorderSide(
+                        color: const Color(0xFF8B5CF6),
+                        width: 3,
+                      ),
+                      insets:
+                          EdgeInsets.symmetric(horizontal: isMobile ? 8 : 16),
                     ),
-                    labelColor: Colors.white,
+                    labelColor: const Color(0xFF8B5CF6),
                     unselectedLabelColor:
                         isDark ? Colors.white60 : Colors.grey.shade700,
                     labelStyle: TextStyle(
                       fontSize: isMobile ? 12 : 13,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.bold,
                     ),
                     unselectedLabelStyle: TextStyle(
                       fontSize: isMobile ? 12 : 13,
                       fontWeight: FontWeight.normal,
                     ),
-                    padding: const EdgeInsets.all(4),
-                    indicatorPadding: const EdgeInsets.all(4),
-                    labelPadding:
-                        EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16),
-                    tabs: const [
+                    padding: EdgeInsets.all(isMobile ? 8 : 4),
+                    labelPadding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 12 : 16,
+                      vertical: isMobile ? 0 : 0,
+                    ),
+                    tabs: [
                       Tab(
-                        icon: Icon(Icons.swap_horiz_rounded, size: 18),
+                        icon: Icon(Icons.swap_horiz_rounded,
+                            size: isMobile ? 16 : 18),
                         text: 'Movimientos',
                       ),
                       Tab(
-                        icon: Icon(Icons.inventory_2_rounded, size: 18),
+                        icon: Icon(Icons.inventory_2_rounded,
+                            size: isMobile ? 16 : 18),
                         text: 'Stock Actual',
                       ),
                       Tab(
-                        icon: Icon(Icons.analytics_rounded, size: 18),
+                        icon: Icon(Icons.analytics_rounded,
+                            size: isMobile ? 16 : 18),
                         text: 'Análisis ABC',
                       ),
                       Tab(
-                        icon: Icon(Icons.warning_rounded, size: 18),
+                        icon: Icon(Icons.warning_rounded,
+                            size: isMobile ? 16 : 18),
                         text: 'Stock Bajo',
                       ),
                       Tab(
-                        icon:
-                            Icon(Icons.remove_circle_outline_rounded, size: 18),
+                        icon: Icon(Icons.remove_circle_outline_rounded,
+                            size: isMobile ? 16 : 18),
                         text: 'Sin Movimiento',
                       ),
                     ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pluto_grid/pluto_grid.dart';
+import 'dart:typed_data';
 import '../functions/money_format.dart';
 
 class ProductCard extends StatelessWidget {
@@ -50,6 +51,7 @@ class ProductCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final imagePath = row.cells['image']?.value as String? ?? '';
+    final imageBytes = row.cells['imageBytes']?.value as Uint8List?;
     final sku = row.cells['sku']?.value as String? ?? '';
     final name = row.cells['name']?.value as String? ?? '';
     final category = row.cells['category']?.value as String? ?? '';
@@ -95,9 +97,9 @@ class ProductCard extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: imagePath.isNotEmpty
-                          ? Image.asset(
-                              imagePath,
+                      child: imageBytes != null
+                          ? Image.memory(
+                              imageBytes,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return Center(
@@ -111,15 +113,31 @@ class ProductCard extends StatelessWidget {
                                 );
                               },
                             )
-                          : Center(
-                              child: Icon(
-                                Icons.inventory_2_rounded,
-                                size: 40,
-                                color: isDark
-                                    ? Colors.white24
-                                    : Colors.grey.shade400,
-                              ),
-                            ),
+                          : imagePath.isNotEmpty
+                              ? Image.asset(
+                                  imagePath,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Center(
+                                      child: Icon(
+                                        Icons.inventory_2_rounded,
+                                        size: 40,
+                                        color: isDark
+                                            ? Colors.white24
+                                            : Colors.grey.shade400,
+                                      ),
+                                    );
+                                  },
+                                )
+                              : Center(
+                                  child: Icon(
+                                    Icons.inventory_2_rounded,
+                                    size: 40,
+                                    color: isDark
+                                        ? Colors.white24
+                                        : Colors.grey.shade400,
+                                  ),
+                                ),
                     ),
                   ),
                   const SizedBox(width: 16),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:inventarios_demo/helpers/constants.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:typed_data';
 
 class ProductFormDialog extends StatefulWidget {
   final Map<String, dynamic>? product;
@@ -18,6 +20,8 @@ class ProductFormDialog extends StatefulWidget {
 
 class _ProductFormDialogState extends State<ProductFormDialog> {
   final _formKey = GlobalKey<FormState>();
+  final ImagePicker _imagePicker = ImagePicker();
+
   late TextEditingController _skuController;
   late TextEditingController _nameController;
   late TextEditingController _priceController;
@@ -27,7 +31,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   String _selectedCategory = 'Electrónica';
   String _selectedWarehouse = 'Almacén Central';
-  String? _selectedImage; // ✨ NUEVA VARIABLE PARA IMAGEN
+  String? _selectedImage;
+  Uint8List? _uploadedImageBytes;
+  String? _uploadedImageName;
 
   // 📷 Imágenes disponibles
   final List<Map<String, String>> _availableImages = [
@@ -197,172 +203,201 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             // Form
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(isMobile ? 16 : 20),
+                padding: EdgeInsets.all(isMobile ? 16 : 24),
                 child: Form(
                   key: _formKey,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // SKU
-                      _buildTextField(
-                        controller: _skuController,
-                        label: 'SKU',
-                        hint: 'Ej: ELEC-001',
-                        icon: Icons.qr_code_rounded,
-                        readOnly: isEditing,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'El SKU es requerido';
-                          }
-                          if (!RegExp(r'^[A-Z]{3,4}-\d{3,4}$')
-                              .hasMatch(value)) {
-                            return 'Formato: ABC-123';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
+                      // === IMAGEN DESTACADA (HERO) - PRIMERO ===
+                      _buildImageHeroSection(isDark, isMobile),
 
-                      // Nombre
-                      _buildTextField(
-                        controller: _nameController,
-                        label: 'Nombre del Producto',
-                        hint: 'Ej: Laptop HP ProBook 450',
-                        icon: Icons.inventory_2_rounded,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'El nombre es requerido';
-                          }
-                          if (value.length < 3) {
-                            return 'Mínimo 3 caracteres';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 32),
 
-                      // Categoría y Almacén
-                      Row(
+                      // === INFORMACIÓN BÁSICA ===
+                      _buildFormSection(
+                        title: 'Información Básica',
+                        icon: Icons.info_outline_rounded,
+                        isDark: isDark,
                         children: [
-                          Expanded(
-                            child: _buildDropdown(
-                              value: _selectedCategory,
-                              label: 'Categoría',
-                              icon: Icons.category_rounded,
-                              items: _categories,
-                              onChanged: (value) {
-                                setState(() => _selectedCategory = value!);
-                              },
-                            ),
+                          // SKU
+                          _buildTextField(
+                            controller: _skuController,
+                            label: 'SKU',
+                            hint: 'Ej: ELEC-001',
+                            icon: Icons.qr_code_rounded,
+                            readOnly: isEditing,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'El SKU es requerido';
+                              }
+                              if (!RegExp(r'^[A-Z]{3,4}-\d{3,4}$')
+                                  .hasMatch(value)) {
+                                return 'Formato: ABC-123';
+                              }
+                              return null;
+                            },
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildDropdown(
-                              value: _selectedWarehouse,
-                              label: 'Almacén',
-                              icon: Icons.warehouse_rounded,
-                              items: _warehouses,
-                              onChanged: (value) {
-                                setState(() => _selectedWarehouse = value!);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                      // Precio y Stock
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildTextField(
-                              controller: _priceController,
-                              label: 'Precio',
-                              hint: '0.00',
-                              icon: Icons.attach_money_rounded,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+\.?\d{0,2}'),
+                          // Nombre
+                          _buildTextField(
+                            controller: _nameController,
+                            label: 'Nombre del Producto',
+                            hint: 'Ej: Laptop HP ProBook 450',
+                            icon: Icons.inventory_2_rounded,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'El nombre es requerido';
+                              }
+                              if (value.length < 3) {
+                                return 'Mínimo 3 caracteres';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Categoría y Almacén
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildDropdown(
+                                  value: _selectedCategory,
+                                  label: 'Categoría',
+                                  icon: Icons.category_rounded,
+                                  items: _categories,
+                                  onChanged: (value) {
+                                    setState(() => _selectedCategory = value!);
+                                  },
                                 ),
-                              ],
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'El precio es requerido';
-                                }
-                                final price = double.tryParse(value);
-                                if (price == null || price <= 0) {
-                                  return 'Precio inválido';
-                                }
-                                return null;
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildTextField(
-                              controller: _stockController,
-                              label: 'Stock Actual',
-                              hint: '0',
-                              icon: Icons.inventory_rounded,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'El stock es requerido';
-                                }
-                                final stock = int.tryParse(value);
-                                if (stock == null || stock < 0) {
-                                  return 'Stock inválido';
-                                }
-                                return null;
-                              },
-                            ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildDropdown(
+                                  value: _selectedWarehouse,
+                                  label: 'Almacén',
+                                  icon: Icons.warehouse_rounded,
+                                  items: _warehouses,
+                                  onChanged: (value) {
+                                    setState(() => _selectedWarehouse = value!);
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
 
-                      // Stock Mínimo
-                      _buildTextField(
-                        controller: _minStockController,
-                        label: 'Stock Mínimo',
-                        hint: '10',
-                        icon: Icons.warning_rounded,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
+                      const SizedBox(height: 24),
+
+                      // === INVENTARIO Y PRECIOS ===
+                      _buildFormSection(
+                        title: 'Inventario y Precios',
+                        icon: Icons.attach_money_rounded,
+                        isDark: isDark,
+                        children: [
+                          // Precio y Stock
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _priceController,
+                                  label: 'Precio',
+                                  hint: '0.00',
+                                  icon: Icons.attach_money_rounded,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d+\.?\d{0,2}'),
+                                    ),
+                                  ],
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'El precio es requerido';
+                                    }
+                                    final price = double.tryParse(value);
+                                    if (price == null || price <= 0) {
+                                      return 'Precio inválido';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _buildTextField(
+                                  controller: _stockController,
+                                  label: 'Stock Actual',
+                                  hint: '0',
+                                  icon: Icons.inventory_rounded,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'El stock es requerido';
+                                    }
+                                    final stock = int.tryParse(value);
+                                    if (stock == null || stock < 0) {
+                                      return 'Stock inválido';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Stock Mínimo
+                          _buildTextField(
+                            controller: _minStockController,
+                            label: 'Stock Mínimo',
+                            hint: '10',
+                            icon: Icons.warning_rounded,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'El stock mínimo es requerido';
+                              }
+                              final minStock = int.tryParse(value);
+                              if (minStock == null || minStock < 0) {
+                                return 'Stock mínimo inválido';
+                              }
+                              return null;
+                            },
+                          ),
                         ],
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'El stock mínimo es requerido';
-                          }
-                          final minStock = int.tryParse(value);
-                          if (minStock == null || minStock < 0) {
-                            return 'Stock mínimo inválido';
-                          }
-                          return null;
-                        },
                       ),
-                      const SizedBox(height: 16),
 
-                      // 📷 SELECTOR DE IMAGEN (NUEVO)
-                      _buildImageSelector(isDark),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 24),
 
-                      // Descripción
-                      _buildTextField(
-                        controller: _descriptionController,
-                        label: 'Descripción (Opcional)',
-                        hint: 'Descripción detallada del producto...',
-                        icon: Icons.description_rounded,
-                        maxLines: 3,
+                      // === INFORMACIÓN ADICIONAL ===
+                      _buildFormSection(
+                        title: 'Información Adicional',
+                        icon: Icons.notes_rounded,
+                        isDark: isDark,
+                        children: [
+                          // Descripción
+                          _buildTextField(
+                            controller: _descriptionController,
+                            label: 'Descripción (Opcional)',
+                            hint: 'Descripción detallada del producto...',
+                            icon: Icons.description_rounded,
+                            maxLines: 3,
+                          ),
+                        ],
                       ),
+
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
@@ -575,6 +610,404 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     );
   }
 
+  // 🎨 NUEVO: Sección Hero de Imagen (arriba del todo)
+  Widget _buildImageHeroSection(bool isDark, bool isMobile) {
+    final hasImage = _selectedImage != null || _uploadedImageBytes != null;
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFF3B82F6).withOpacity(0.08),
+            const Color(0xFF8B5CF6).withOpacity(0.08),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade200,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        children: [
+          // Header con título e instrucciones
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF3B82F6).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.add_photo_alternate_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Imagen del Producto',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.grey.shade900,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        hasImage
+                            ? 'Imagen seleccionada • Toca para cambiar'
+                            : 'Elige una imagen de la galería o sube la tuya',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: isDark ? Colors.white60 : Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Área de imagen con preview grande
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: InkWell(
+              onTap: () => _showImagePicker(isDark),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                height: isMobile ? 200 : 280,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1F2937) : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: hasImage
+                        ? const Color(0xFF3B82F6).withOpacity(0.4)
+                        : isDark
+                            ? Colors.white10
+                            : Colors.grey.shade300,
+                    width: 2,
+                  ),
+                  boxShadow: hasImage
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFF3B82F6).withOpacity(0.2),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: hasImage
+                    ? Stack(
+                        children: [
+                          // Imagen
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: _uploadedImageBytes != null
+                                ? Image.memory(
+                                    _uploadedImageBytes!,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Image.asset(
+                                    _selectedImage!,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return _buildImagePlaceholder(isDark);
+                                    },
+                                  ),
+                          ),
+
+                          // Overlay con controles
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.black.withOpacity(0.0),
+                                    Colors.black.withOpacity(0.7),
+                                  ],
+                                  stops: const [0.5, 1.0],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Botones de acción (abajo)
+                          Positioned(
+                            bottom: 16,
+                            left: 16,
+                            right: 16,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => _showImagePicker(isDark),
+                                    icon: const Icon(
+                                        Icons.photo_library_rounded,
+                                        size: 18),
+                                    label: const Text('Galería'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: const Color(0xFF3B82F6),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () => _pickImageFromDevice(),
+                                    icon: const Icon(Icons.upload_rounded,
+                                        size: 18),
+                                    label: const Text('Subir'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF3B82F6),
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        _selectedImage = null;
+                                        _uploadedImageBytes = null;
+                                        _uploadedImageName = null;
+                                      });
+                                    },
+                                    icon: const Icon(Icons.delete_rounded,
+                                        color: Colors.white),
+                                    tooltip: 'Eliminar',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Badge de imagen subida
+                          if (_uploadedImageName != null)
+                            Positioned(
+                              top: 12,
+                              left: 12,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.3),
+                                      blurRadius: 8,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.cloud_upload_rounded,
+                                        color: Colors.white, size: 16),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Imagen subida',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      )
+                    : _buildImagePlaceholder(isDark),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Placeholder mejorado cuando no hay imagen
+  Widget _buildImagePlaceholder(bool isDark) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFF3B82F6).withOpacity(0.1),
+                const Color(0xFF8B5CF6).withOpacity(0.1),
+              ],
+            ),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.add_photo_alternate_rounded,
+            size: 64,
+            color: isDark ? Colors.white30 : Colors.grey.shade400,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Toca para seleccionar una imagen',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: isDark ? Colors.white70 : Colors.grey.shade700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildOptionChip(
+                'Galería predefinida', Icons.photo_library_rounded, isDark),
+            const SizedBox(width: 12),
+            Text('o',
+                style: TextStyle(
+                    color: isDark ? Colors.white30 : Colors.grey.shade400)),
+            const SizedBox(width: 12),
+            _buildOptionChip('Sube tu imagen', Icons.upload_rounded, isDark),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOptionChip(String label, IconData icon, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? Colors.white10 : Colors.grey.shade300,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon,
+              size: 14, color: isDark ? Colors.white60 : Colors.grey.shade600),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? Colors.white60 : Colors.grey.shade600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🎨 NUEVO: Sección de formulario con card
+  Widget _buildFormSection({
+    required String title,
+    required IconData icon,
+    required bool isDark,
+    required List<Widget> children,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1F2937) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade200,
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark ? Colors.black26 : Colors.grey.shade200,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3B82F6).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: const Color(0xFF3B82F6),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.grey.shade900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          ...children,
+        ],
+      ),
+    );
+  }
+
   void _handleSave() {
     if (_formKey.currentState!.validate()) {
       final productData = {
@@ -586,7 +1019,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         'minStock': int.parse(_minStockController.text),
         'warehouse': _selectedWarehouse,
         'description': _descriptionController.text,
-        'image': _selectedImage ?? '', // ✨ INCLUIR IMAGEN
+        'image': _uploadedImageBytes != null
+            ? 'uploaded:${_uploadedImageName}'
+            : _selectedImage ?? '',
+        'imageBytes': _uploadedImageBytes, // Para mostrar la imagen subida
         'lastUpdate': DateTime.now().toString(),
       };
 
@@ -595,103 +1031,40 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     }
   }
 
-  // 📷 NUEVO MÉTODO PARA SELECTOR DE IMAGEN
-  Widget _buildImageSelector(bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Imagen del Producto',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : Colors.grey.shade900,
+  Future<void> _pickImageFromDevice() async {
+    try {
+      final XFile? image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1920,
+        maxHeight: 1080,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        final bytes = await image.readAsBytes();
+        setState(() {
+          _uploadedImageBytes = bytes;
+          _uploadedImageName = image.name;
+          _selectedImage = null; // Limpiar selección de galería
+        });
+      }
+    } catch (e) {
+      // Mostrar error si falla la selección
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_rounded, color: Colors.white),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Error al seleccionar imagen: $e')),
+              ],
+            ),
+            backgroundColor: const Color(0xFFEF4444),
           ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            // Vista previa de la imagen
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFF3B82F6).withOpacity(0.3),
-                  width: 2,
-                ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: _selectedImage != null && _selectedImage!.isNotEmpty
-                    ? Image.asset(
-                        _selectedImage!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Icon(
-                            Icons.image_not_supported_rounded,
-                            size: 40,
-                            color:
-                                isDark ? Colors.white38 : Colors.grey.shade400,
-                          );
-                        },
-                      )
-                    : Icon(
-                        Icons.add_photo_alternate_rounded,
-                        size: 40,
-                        color: isDark ? Colors.white38 : Colors.grey.shade400,
-                      ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: () => _showImagePicker(isDark),
-                    icon: const Icon(Icons.photo_library_rounded, size: 18),
-                    label: Text(
-                      _selectedImage == null
-                          ? 'Seleccionar Imagen'
-                          : 'Cambiar Imagen',
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3B82F6),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  if (_selectedImage != null) ...[
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: () {
-                        setState(() => _selectedImage = null);
-                      },
-                      icon: const Icon(Icons.close_rounded, size: 16),
-                      label: const Text('Quitar Imagen',
-                          style: TextStyle(fontSize: 12)),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFEF4444),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+        );
+      }
+    }
   }
 
   // 📷 DIÁLOGO PARA SELECCIONAR IMAGEN

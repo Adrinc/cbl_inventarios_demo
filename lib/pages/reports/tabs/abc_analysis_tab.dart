@@ -199,11 +199,19 @@ class _AbcAnalysisTabState extends State<AbcAnalysisTab> {
           if (isMobile)
             Column(
               children: [
-                _buildSummaryCard(
-                    'Clase A', summary['A'], const Color(0xFF10B981), isMobile),
-                const SizedBox(height: 8),
-                _buildSummaryCard(
-                    'Clase B', summary['B'], const Color(0xFFF59E0B), isMobile),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildSummaryCard('Clase A', summary['A'],
+                          const Color(0xFF10B981), isMobile),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildSummaryCard('Clase B', summary['B'],
+                          const Color(0xFFF59E0B), isMobile),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 _buildSummaryCard(
                     'Clase C', summary['C'], const Color(0xFFEF4444), isMobile),

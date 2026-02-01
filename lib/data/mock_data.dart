@@ -4,6 +4,167 @@
 library;
 
 /// ============================================================================
+/// INVENTORY DATA
+/// ============================================================================
+
+class MockInventoryData {
+  static List<Map<String, dynamic>> getProducts() {
+    return [
+      {
+        'sku': 'ELEC-001',
+        'name': 'Laptop HP ProBook 450',
+        'category': 'Electrónica',
+        'price': 1299.99,
+        'stock': 45,
+        'warehouse': 'Almacén Central',
+        'lastUpdate': '2026-01-28',
+        'image': 'images/inventario/laptop_pro_450.webp',
+      },
+      {
+        'sku': 'ELEC-002',
+        'name': 'Mouse Logitech MX Master 3',
+        'category': 'Electrónica',
+        'price': 89.99,
+        'stock': 8,
+        'warehouse': 'Almacén Norte',
+        'lastUpdate': '2026-01-27',
+        'image': 'images/inventario/mouse_logitech_masterx.jpg',
+      },
+      {
+        'sku': 'ALIM-001',
+        'name': 'Arroz Grano Largo 5kg',
+        'category': 'Alimentos',
+        'price': 12.50,
+        'stock': 234,
+        'warehouse': 'Almacén Sur',
+        'lastUpdate': '2026-01-29',
+        'image': 'images/inventario/arroz.jpg',
+      },
+      {
+        'sku': 'TEXT-001',
+        'name': 'Camiseta Básica Algodón',
+        'category': 'Textiles',
+        'price': 15.99,
+        'stock': 0,
+        'warehouse': 'Tienda Principal',
+        'lastUpdate': '2026-01-25',
+        'image': 'images/inventario/camisa_basica.jpg',
+      },
+      {
+        'sku': 'FERR-001',
+        'name': 'Martillo Carpintero 500g',
+        'category': 'Ferretería',
+        'price': 24.99,
+        'stock': 67,
+        'warehouse': 'Almacén Central',
+        'lastUpdate': '2026-01-28',
+        'image': 'images/inventario/martillo_carpintero.webp',
+      },
+      {
+        'sku': 'OFIC-001',
+        'name': 'Papel Bond A4 500 hojas',
+        'category': 'Oficina',
+        'price': 5.99,
+        'stock': 8,
+        'warehouse': 'Almacén Norte',
+        'lastUpdate': '2026-01-29',
+        'image': 'images/inventario/papel_bond.jpg',
+      },
+      {
+        'sku': 'LIMP-001',
+        'name': 'Desinfectante Multiusos 1L',
+        'category': 'Limpieza',
+        'price': 8.50,
+        'stock': 145,
+        'warehouse': 'Almacén Sur',
+        'lastUpdate': '2026-01-27',
+        'image': 'images/inventario/desinfectante_pinol.webp',
+      },
+      {
+        'sku': 'FARM-001',
+        'name': 'Paracetamol 500mg x 100',
+        'category': 'Farmacia',
+        'price': 12.99,
+        'stock': 3,
+        'warehouse': 'Tienda Principal',
+        'lastUpdate': '2026-01-26',
+        'image': 'images/inventario/paracetamol.webp',
+      },
+      {
+        'sku': 'JUEG-001',
+        'name': 'Rompecabezas 1000 piezas',
+        'category': 'Juguetes',
+        'price': 34.99,
+        'stock': 23,
+        'warehouse': 'Almacén Central',
+        'lastUpdate': '2026-01-28',
+        'image': 'images/inventario/rompecabezas.jpg',
+      },
+      {
+        'sku': 'ELEC-003',
+        'name': 'Teclado Mecánico RGB',
+        'category': 'Electrónica',
+        'price': 149.99,
+        'stock': 15,
+        'warehouse': 'Almacén Norte',
+        'lastUpdate': '2026-01-29',
+        'image': 'images/inventario/teclado_rgb.jpg',
+      },
+      {
+        'sku': 'ELEC-004',
+        'name': 'Monitor Samsung 27" 4K',
+        'category': 'Electrónica',
+        'price': 399.99,
+        'stock': 0,
+        'warehouse': 'Almacén Central',
+        'lastUpdate': '2026-01-24',
+        'image': 'images/inventario/monitor_samsung.jpg',
+      },
+      {
+        'sku': 'ALIM-002',
+        'name': 'Aceite de Oliva Extra Virgen 1L',
+        'category': 'Alimentos',
+        'price': 18.99,
+        'stock': 89,
+        'warehouse': 'Almacén Sur',
+        'lastUpdate': '2026-01-28',
+        'image': 'images/inventario/aceite_oliva.webp',
+      },
+      {
+        'sku': 'TEXT-002',
+        'name': 'Jeans Mezclilla Azul',
+        'category': 'Textiles',
+        'price': 45.99,
+        'stock': 34,
+        'warehouse': 'Tienda Principal',
+        'lastUpdate': '2026-01-27',
+        'image': 'images/inventario/pantalon_mezclilla_azul.webp',
+      },
+      {
+        'sku': 'FERR-002',
+        'name': 'Taladro Inalámbrico 18V',
+        'category': 'Ferretería',
+        'price': 189.99,
+        'stock': 12,
+        'warehouse': 'Almacén Central',
+        'lastUpdate': '2026-01-29',
+        'image': 'images/inventario/taladro_inalambrico.jpg',
+      },
+      {
+        'sku': 'OFIC-002',
+        'name': 'Engrapadora Metálica',
+        'category': 'Oficina',
+        'price': 12.99,
+        'stock': 56,
+        'warehouse': 'Almacén Norte',
+        'lastUpdate': '2026-01-28',
+        'image': 'images/inventario/engrapadora_metalica.webp',
+      },
+    ];
+  }
+}
+
+/// ============================================================================
 /// SALES DASHBOARD DATA
 /// ============================================================================
 
